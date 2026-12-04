@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Woodpecker Tactics Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, focused training log for a beginner; encouraging, never noisy.
+   IDEA: a woodpecker's tally book: the same tree, struck again and again, faster each time.
+   PICTURE: the board is the picture; cycles show as a row of shrinking time bars.
+   COLOUR and TYPE: walnut-and-maple board, white page, woodpecker crest red as the one accent; Archivo + Source Sans 3.
+   LAYOUT: board left, coach panel right above 900px; stacked board, panel, tabs on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#17191c,#ecebe7);--mut:light-dark(#5d6168,#a3a6ab);--line:light-dark(#e3e1dc,#2c3034);--pan:light-dark(#f5f4f1,#1b1e22);--red:light-dark(#c41e2e,#ff6068);--ok:light-dark(#1f7a44,#56c785);--warn:light-dark(#a35a00,#f0a74a);--lsq:#ecd7b2;--dsq:#b0825a;--hl:rgba(255,214,0,.45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(24px,3.4vw,34px);margin-bottom:14px}h3{font-size:18px;margin:26px 0 10px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px max(4vw,14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:800 21px Archivo,sans-serif}
+.brand svg{width:30px;height:30px}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{padding:10px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.nav a[aria-current=true]{background:var(--ink);color:var(--bg)}
+.save{margin-left:auto;font-size:13px;color:var(--mut)}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
+.trainer{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:900px){.trainer{grid-template-columns:minmax(0,1fr)}.bw{max-width:560px;margin:0 auto;width:100%}}
+.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;border-radius:6px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.08),0 10px 30px -12px rgba(60,30,10,.45);user-select:none;touch-action:manipulation}
+.sq{position:relative;min-height:0;overflow:hidden;border:0;padding:0;margin:0;display:grid;place-items:center;font-size:clamp(28px,8.6vw,54px);line-height:1;cursor:pointer;color:inherit}
+.sq.l{background:var(--lsq)}.sq.d{background:var(--dsq)}
+.sq.last{box-shadow:inset 0 0 0 999px var(--hl)}
+.sq.sel{box-shadow:inset 0 0 0 999px rgba(30,120,255,.35)}
+.sq.chk{background:radial-gradient(circle,#ff3b3b 0,#e0202080 45%,transparent 72%),var(--dsq)}
+.sq.bad{box-shadow:inset 0 0 0 999px rgba(220,30,40,.5)}.sq.good{box-shadow:inset 0 0 0 999px rgba(30,160,80,.5)}
+.sq.dot::after{content:"";width:28%;height:28%;border-radius:50%;background:rgba(20,30,40,.28);position:absolute}
+.sq.cap::after{content:"";position:absolute;inset:5%;border-radius:50%;border:5px solid rgba(20,30,40,.28)}
+.sq:focus-visible{outline:3px solid #1e78ff;outline-offset:-3px;z-index:2}
+.pc{position:relative;z-index:1;font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols 2",serif}
+.pw{color:#fff;-webkit-text-stroke:1.4px #222;text-shadow:0 2px 2px rgba(0,0,0,.25)}
+.pb{color:#1c1c1c;-webkit-text-stroke:.6px #000;text-shadow:0 2px 2px rgba(0,0,0,.25)}
+.co{position:absolute;font:700 11px/1 "Source Sans 3",sans-serif;opacity:.75;pointer-events:none}
+.co.f{right:3px;bottom:3px}.co.r{left:3px;top:3px}.sq.l .co{color:var(--dsq)}.sq.d .co{color:var(--lsq)}
+.pan{display:grid;gap:14px}
+.kick{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;color:var(--mut);font-size:15px}
+.kick b{color:var(--ink)}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden;position:relative}
+.meter i{display:block;height:100%;background:var(--ink);border-radius:99px;transition:width .3s}
+.meter.t i{background:var(--ok)}.meter.t.over i{background:var(--red)}
+.clock{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.clock .big{font:800 clamp(34px,5vw,46px)/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.clock small{color:var(--mut);font-size:14px}
+.prompt{font:700 22px/1.25 Archivo,sans-serif;margin:0}
+.side{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:2px solid #222;vertical-align:-.05em;margin-right:6px}
+.side.w{background:#fff}.side.b{background:#222}
+.fb{min-height:24px;font-size:17px}.fb.ok{color:var(--ok);font-weight:700}.fb.no{color:var(--red);font-weight:700}
+.line{margin:6px 0 0;padding-left:20px;color:var(--ink)}.line li{margin:2px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button.b,a.b,label.b{font:600 16px "Source Sans 3",sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+button.b:hover{border-color:var(--mut)}
+button.b.p{background:var(--red);border-color:var(--red);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+button.b:focus-visible,a.b:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-within{outline:3px solid #1e78ff;outline-offset:2px}
+.meta{font-size:15px;color:var(--mut)}.meta a{color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:13px;padding:3px 9px;border-radius:99px;background:var(--pan);border:1px solid var(--line);color:var(--ink)}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card.done{border-color:var(--ok)}
+.sw{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mut);min-height:44px;cursor:pointer}
+.sw input{width:20px;height:20px;accent-color:var(--red)}
+details.how{font-size:15px;color:var(--mut)}details.how summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center}
+details.how ol{padding-left:20px;margin:4px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0 6px}
+.stat{border-top:3px solid var(--ink);padding-top:8px}.stat b{display:block;font:800 clamp(26px,3.6vw,34px)/1.1 Archivo,sans-serif}.stat span{color:var(--mut);font-size:14px}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:9em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:15px}
+.row .bar{height:22px;background:var(--line);border-radius:5px;position:relative}
+.row .bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:5px}
+.row .bar i.r{background:var(--red)}.row .bar i.g{background:var(--ok)}
+.row .bar s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:520px){.row{grid-template-columns:6.5em minmax(0,1fr) 5em;font-size:14px}}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
+.setitem{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
+.setitem .nm{font-weight:700}.setitem small{display:block;color:var(--mut)}
+.active-pill{font-size:12px;background:var(--red);color:#fff;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.fld{display:grid;gap:6px;margin:12px 0}.fld>span{font-weight:600;font-size:15px}
+input[type=text],input[type=number],select,textarea{font:16px "Source Sans 3",sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg label{flex:1 1 auto}
+.seg input{position:absolute;opacity:0}
+.seg span{display:flex;justify-content:center;align-items:center;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);cursor:pointer;font-weight:600;text-align:center}
+.seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg input:focus-visible+span{outline:3px solid #1e78ff;outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);cursor:pointer;font-size:15px;min-height:40px}
+.chip input{position:absolute;opacity:0}.chip:has(input:checked){background:var(--red);border-color:var(--red);color:#fff}
+.note{font-size:14px;color:var(--mut)}.note a{color:var(--ink)}
+.msg{font-size:15px;min-height:22px}.msg.err{color:var(--red)}.msg.ok{color:var(--ok)}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:50}
+.dlg[hidden]{display:none}.dlg .card{max-width:420px;background:var(--bg)}
+.empty{color:var(--mut);padding:14px 0}
+.loading{opacity:.5;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}.sq.moved .pc{animation:pop .18s ease-out}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 27V12c0-4 3-7 7-7 3 0 5 1.5 6 4l6 2-6 1.5c-.5 1-1.3 1.8-2.3 2.3L19 27z" fill="currentColor"/><path d="M14 5.5c1-2 3.6-3 6-2.2-1.3.3-2.3 1-3 2.2z" fill="var(--red)"/><circle cx="18" cy="9" r="1.2" fill="var(--bg)"/></svg>Woodpecker</div>
+  <nav class="nav" aria-label="Views"><a href="#train" data-v="train">Train</a><a href="#progress" data-v="progress">Progress</a><a href="#sets" data-v="sets">Puzzle sets</a></nav>
+  <div class="save" id="save">Loading your progress…</div>
+</header>
+<main>
+<section id="v-train" class="band">
+  <div class="trainer">
+    <div class="bw"><div id="board" class="board" role="grid" aria-label="Chess board"></div></div>
+    <div class="pan" id="pan">
+      <div class="kick"><span><b id="setName">Starter set</b></span><span id="cyc">Cycle 1</span><span>Puzzle <b id="pIdx">1</b> of <b id="pTot">–</b></span></div>
+      <div class="meter" aria-hidden="true"><i id="cycBar" style="width:0"></i></div>
+      <div class="clock"><span class="big" id="clock">0:00</span><small id="pace">Cycle 1: take your time and aim to get them right.</small></div>
+      <div class="meter t" id="tMeter" hidden><i id="tBar" style="width:0"></i></div>
+      <p class="prompt" id="prompt">Loading…</p>
+      <div class="fb" id="fb" aria-live="polite"></div>
+      <div class="btns"><button class="b" id="bSol">Show solution</button><button class="b p" id="bNext" hidden>Next puzzle</button><button class="b p" id="bCycle" hidden>Start next cycle</button></div>
+      <div class="meta" id="meta"></div>
+      <label class="sw"><input type="checkbox" id="showThemes"> Show the puzzle's theme while solving</label>
+      <details class="how"><summary>How the Woodpecker method works</summary>
+        <ol><li>Pick one fixed set of puzzles and solve all of them. Cycle 1 is about getting them right, so take your time.</li>
+        <li>Have a short rest, then solve the <em>same</em> set again in the same order, aiming to take half as long as last time.</li>
+        <li>Keep going, cycle after cycle (the book suggests 7). The patterns move from slow calculation into instant recognition.</li>
+        <li>A wrong first try counts as a miss for that cycle. Look at the solution, understand it, and move on.</li></ol>
+        <p>From <em>The Woodpecker Method</em> by Axel Smith and Hans Tikkanen. Puzzles come from the free Lichess puzzle database.</p></details>
+    </div>
+  </div>
+</section>
+<section id="v-progress" class="band" hidden></section>
+<section id="v-sets" class="band" hidden>
+  <h2>Puzzle sets</h2>
+  <div class="grid2">
+    <div><h3>Your sets</h3><div id="setList"></div>
+      <h3>Backup</h3>
+      <p class="note" id="saveNote"></p>
+      <div class="btns"><button class="b" id="bCopy">Copy backup</button><button class="b" id="bRestoreOpen">Restore from backup</button></div>
+      <div id="restoreBox" hidden><div class="fld"><span>Paste a backup</span><textarea id="restoreTxt" spellcheck="false"></textarea></div><button class="b p" id="bRestore">Restore</button></div>
+      <p class="msg" id="bkMsg" aria-live="polite"></p>
+    </div>
+    <div class="card"><h3 style="margin-top:0">Build a new set</h3>
+      <div class="fld"><span>Where the puzzles come from</span><div class="seg" role="radiogroup">
+        <label><input type="radio" name="src" value="starter" checked><span>Starter (47, built in)</span></label>
+        <label><input type="radio" name="src" value="live"><span>Lichess online</span></label>
+        <label><input type="radio" name="src" value="file"><span>Lichess database file</span></label></div></div>
+      <p class="note" id="srcNote"></p>
+      <div class="fld" id="fFile" hidden><span>Database file (.csv.zst or .csv)</span><input type="file" id="file" accept=".zst,.csv,text/csv"></div>
+      <div class="two" id="fRating" hidden><label class="fld"><span>Lowest rating</span><input type="number" id="rMin" value="600" min="300" max="3000" step="50"></label><label class="fld"><span>Highest rating</span><input type="number" id="rMax" value="1300" min="300" max="3200" step="50"></label></div>
+      <label class="fld" id="fDiff" hidden><span>Difficulty</span><select id="diff"><option value="easiest" selected>Easiest</option><option value="easier">Easier</option><option value="normal">Normal</option><option value="harder">Harder</option></select></label>
+      <div class="fld"><span>Themes (none picked = all)</span><div class="chips" id="chips"></div></div>
+      <div class="two"><label class="fld"><span>Puzzles in the set</span><input type="number" id="nPz" value="47" min="5" max="500"></label>
+        <label class="fld"><span>Order</span><select id="order"><option value="rating">Easy to hard</option><option value="shuffle">Shuffled</option></select></label></div>
+      <label class="fld"><span>Set name</span><input type="text" id="setNm" placeholder="e.g. Forks and pins, 600–1300"></label>
+      <div class="btns"><button class="b p" id="bBuild">Build set</button><button class="b" id="bStop" hidden>Stop and use what's found</button></div>
+      <p class="msg" id="buildMsg" aria-live="polite"></p>
+      <p class="note">Puzzles: <a href="https://database.lichess.org/#puzzles">Lichess puzzle database</a>, free to use (CC0). Live loading uses the <a href="https://lichess.org/api">Lichess API</a>.</p>
+    </div>
+  </div>
+</section>
+</main>
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true"><div class="card"><p id="dlgTxt" style="margin-top:0"></p><div class="btns"><button class="b" id="dlgNo">Cancel</button><button class="b p" id="dlgYes">Delete</button></div></div></div>
+<script>
+const Chess=(()=>{
+const FILES='abcdefgh';
+const sqName=i=>FILES[i&7]+((i>>3)+1);
+const sqIdx=s=>FILES.indexOf(s[0])+8*(parseInt(s[1],10)-1);
+const colorOf=p=>p?(p===p.toUpperCase()?'w':'b'):null;
+function parse(fen){const [bd,t,c,e,h,f]=String(fen).trim().split(/\s+/);const b=new Array(64).fill('');let r=7,fi=0;
+  for(const ch of bd){if(ch==='/'){r--;fi=0}else if(/\d/.test(ch))fi+=+ch;else{if(r<0||fi>7)throw new Error('bad fen');b[r*8+fi]=ch;fi++}}
+  if(b.indexOf('K')<0||b.indexOf('k')<0)throw new Error('bad fen');
+  return{b,turn:t==='b'?'b':'w',castle:c&&c!=='-'?c:'',ep:e&&e!=='-'?sqIdx(e):-1,half:+h||0,full:+f||1}}
+function fen(p){let s='';for(let r=7;r>=0;r--){let n=0;for(let f=0;f<8;f++){const x=p.b[r*8+f];if(!x)n++;else{if(n){s+=n;n=0}s+=x}}if(n)s+=n;if(r)s+='/'}
+  return s+' '+p.turn+' '+(p.castle||'-')+' '+(p.ep>=0?sqName(p.ep):'-')+' '+p.half+' '+p.full}
+const N=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]],K=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]],DI=[[1,1],[1,-1],[-1,1],[-1,-1]],OR=[[1,0],[-1,0],[0,1],[0,-1]];
+const at=(f,r)=>f>=0&&f<8&&r>=0&&r<8?r*8+f:-1;
+function attacked(p,i,by){const f=i&7,r=i>>3,b=p.b;const is=(j,t)=>j>=0&&b[j]&&colorOf(b[j])===by&&b[j].toLowerCase()===t;
+  const dr=by==='w'?-1:1;if(is(at(f-1,r+dr),'p')||is(at(f+1,r+dr),'p'))return true;
+  for(const[a,c]of N)if(is(at(f+a,r+c),'n'))return true;
+  for(const[a,c]of K)if(is(at(f+a,r+c),'k'))return true;
+  for(const[dirs,ts]of[[DI,'bq'],[OR,'rq']])for(const[a,c]of dirs){let x=f+a,y=r+c;while(x>=0&&x<8&&y>=0&&y<8){const q=b[y*8+x];if(q){if(colorOf(q)===by&&ts.includes(q.toLowerCase()))return true;break}x+=a;y+=c}}
+  return false}
+function pseudo(p){const ms=[],b=p.b,us=p.turn,them=us==='w'?'b':'w';
+  for(let i=0;i<64;i++){const pc=b[i];if(!pc||colorOf(pc)!==us)continue;const t=pc.toLowerCase(),f=i&7,r=i>>3;
+    const add=(to,ex)=>ms.push(Object.assign({from:i,to,piece:t,captured:ex&&ex.ep?'p':(b[to]?b[to].toLowerCase():'')},ex||{}));
+    if(t==='p'){const d=us==='w'?1:-1,start=us==='w'?1:6,last=us==='w'?7:0;
+      const push=(to)=>{if((to>>3)===last)for(const pr of'qrbn')add(to,{promo:pr});else add(to)};
+      const o=at(f,r+d);if(o>=0&&!b[o]){push(o);const o2=at(f,r+2*d);if(r===start&&o2>=0&&!b[o2])add(o2,{double:true})}
+      for(const df of[-1,1]){const c=at(f+df,r+d);if(c<0)continue;if(b[c]&&colorOf(b[c])===them)push(c);else if(c===p.ep&&!b[c])add(c,{ep:true})}}
+    else if(t==='n'||t==='k'){for(const[a,c]of(t==='n'?N:K)){const j=at(f+a,r+c);if(j>=0&&(!b[j]||colorOf(b[j])===them))add(j)}
+      if(t==='k'){const home=(us==='w'?0:7)*8+4,R=us==='w'?'R':'r';
+        if(i===home&&!attacked(p,i,them)){const kc=us==='w'?'K':'k',qc=us==='w'?'Q':'q';
+          if(p.castle.includes(kc)&&!b[home+1]&&!b[home+2]&&b[home+3]===R&&!attacked(p,home+1,them)&&!attacked(p,home+2,them))add(home+2,{castle:'k'});
+          if(p.castle.includes(qc)&&!b[home-1]&&!b[home-2]&&!b[home-3]&&b[home-4]===R&&!attacked(p,home-1,them)&&!attacked(p,home-2,them))add(home-2,{castle:'q'})}}}
+    else{const dirs=t==='b'?DI:t==='r'?OR:DI.concat(OR);for(const[a,c]of dirs){let x=f+a,y=r+c;while(x>=0&&x<8&&y>=0&&y<8){const j=y*8+x;if(b[j]){if(colorOf(b[j])===them)add(j);break}add(j);x+=a;y+=c}}}}
+  return ms}
+function make(p,m){const b=p.b.slice(),us=p.turn,pc=b[m.from];b[m.to]=m.promo?(us==='w'?m.promo.toUpperCase():m.promo):pc;b[m.from]='';
+  if(m.ep)b[m.to+(us==='w'?-8:8)]='';
+  if(m.castle){const rk=us==='w'?0:7;if(m.castle==='k'){b[rk*8+5]=b[rk*8+7];b[rk*8+7]=''}else{b[rk*8+3]=b[rk*8];b[rk*8]=''}}
+  let c=p.castle;if(pc==='K')c=c.replace(/[KQ]/g,'');if(pc==='k')c=c.replace(/[kq]/g,'');
+  const rs={0:'Q',7:'K',56:'q',63:'k'};for(const s of[m.from,m.to])if(rs[s])c=c.replace(rs[s],'');
+  return{b,turn:us==='w'?'b':'w',castle:c,ep:m.double?(m.from+m.to)/2:-1,half:(m.piece==='p'||m.captured)?0:p.half+1,full:p.full+(us==='b'?1:0)}}
+const kingSq=(p,c)=>p.b.indexOf(c==='w'?'K':'k');
+function inCheck(p){const k=kingSq(p,p.turn);return k>=0&&attacked(p,k,p.turn==='w'?'b':'w')}
+function legal(p){return pseudo(p).filter(m=>{const q=make(p,m),k=kingSq(q,p.turn);return k>=0&&!attacked(q,k,q.turn)})}
+const isMate=p=>inCheck(p)&&legal(p).length===0;
+const uci=m=>sqName(m.from)+sqName(m.to)+(m.promo||'');
+function san(p,m){let s;
+  if(m.castle)s=m.castle==='k'?'O-O':'O-O-O';
+  else if(m.piece==='p')s=(m.captured?FILES[m.from&7]+'x':'')+sqName(m.to)+(m.promo?'='+m.promo.toUpperCase():'');
+  else{const o=legal(p).filter(x=>x.piece===m.piece&&x.to===m.to&&x.from!==m.from);let d='';
+    if(o.length){const sf=o.some(x=>(x.from&7)===(m.from&7)),sr=o.some(x=>(x.from>>3)===(m.from>>3));d=!sf?FILES[m.from&7]:!sr?String((m.from>>3)+1):sqName(m.from)}
+    s=m.piece.toUpperCase()+d+(m.captured?'x':'')+sqName(m.to)}
+  const q=make(p,m);if(inCheck(q))s+=legal(q).length?'+':'#';return s}
+const NAMES={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
+function words(p,m){let s;if(m.castle)s='castles';else{s=NAMES[m.piece]+(m.captured?' takes on ':' to ')+sqName(m.to);if(m.promo)s+=' and becomes a '+NAMES[m.promo]}
+  const q=make(p,m);if(inCheck(q))s+=legal(q).length?', check':', checkmate';return s.charAt(0).toUpperCase()+s.slice(1)}
+const byUci=(p,u)=>legal(p).find(m=>uci(m)===u)||null;
+function bySan(p,s){const c=String(s).replace(/[+#!?]/g,'').replace(/0/g,'O');return legal(p).find(m=>san(p,m).replace(/[+#]/g,'')===c)||null}
+return{parse,fen,legal,make,inCheck,isMate,uci,san,words,byUci,bySan,sqName,sqIdx,colorOf}})();
+const STARTER=[["00OPk","6rk/7p/R2N3P/1r6/1P5K/P7/8/8 b - - 4 50","b5d5 d6f7",700,"endgame mate mateIn1 oneMove"],["00OXc","8/5K1p/1p4pk/8/3brp2/5R2/8/8 b - - 5 50","g6g5 f3h3",572,"endgame mate mateIn1 oneMove"],["00Ozz","3kRr2/3n1B1p/2pP4/p1n5/Ppp5/8/1P3PPP/4R1K1 b - - 8 32","f8e8 e1e8",868,"endgame mate mateIn1 oneMove"],["00QZV","r1bk4/pppp3p/2n5/2b1prN1/8/1B6/PPPP2PP/RNB2RK1 w - - 1 14","g1h1 f5f1",600,"backRankMate hangingPiece mate mateIn1 middlegame oneMove"],["008o6","Q5k1/p1p3p1/5rP1/8/3P4/7P/q3r3/B4RK1 b - - 1 34","f6f8 a8f8",472,"endgame mate mateIn1 oneMove"],["008Nz","6k1/2p2ppp/pnp5/B7/2P3PP/1P1bPPR1/r6r/3R2K1 b - - 1 29","d3e2 d1d8",457,"backRankMate mate mateIn1 middlegame oneMove"],["009L0","6k1/pb2r1pN/1n4Bp/3p4/1P2pR2/P7/3R1PPP/2r3K1 w - - 2 30","d2d1 c1d1",706,"backRankMate hangingPiece mate mateIn1 middlegame oneMove"],["007c6","2kr3r/pp1n2pp/2QB1bp1/5q2/2B5/8/PPP2PPP/3R1RK1 b - - 0 17","b7c6 c4a6",723,"bodenMate mate mateIn1 middlegame oneMove"],["00FjB","rnbk3r/pppp1Bpp/8/5p2/4p3/2PP4/P1P2PPP/R1B1K2R b KQ - 0 13","h8f8 c1g5",885,"doubleBishopMate mate mateIn1 middlegame oneMove"],["00Or5","r2qkbnr/pp5p/8/4Nb2/3p4/1QN5/PP2PPPP/R3KB1R b KQkq - 1 12","d4c3 b3f7",1462,"mate mateIn1 oneMove opening"],["00B2k","r4rk1/pbp3pp/1p1pp3/6B1/2PPp2q/3nP2P/PP3P2/R2QKBR1 w Q - 8 16","f1d3 h4f2",833,"attackingF2F7 mate mateIn1 middlegame oneMove"],["00FHX","2r3k1/5p1p/4pP2/3p3P/8/5P2/p1b3P1/2R3K1 b - - 0 30","c2b1 c1c8",532,"endgame hangingPiece mate mateIn1 oneMove"],["00SLR","rnbqk1nr/ppppbppp/4p3/8/5P2/5N2/PPPPP1PP/RNBQKB1R w KQkq - 2 3","g2g4 e7h4 f3h4 d8h4",758,"mate mateIn2 opening short"],["007XE","2kr3r/p1p1bpp1/2p2n1p/8/8/1P6/P1P1RPPP/RNB3K1 w - - 1 16","e2e7 d8d1 e7e1 d1e1",644,"backRankMate fork mate mateIn2 middlegame short"],["008GK","1k1r4/ppp3p1/8/1P5p/8/P3n2P/2P1r1P1/B3NRK1 b - - 4 31","d8d1 f1f8 d1d8 f8d8",563,"backRankMate endgame mate mateIn2 short"],["00RYH","1k5r/ppp1R2p/3r1p2/5Q2/3p4/2qP4/2P2PPP/2K1R3 b - - 5 26","d6a6 e7e8 h8e8 e1e8",1031,"backRankMate endgame mate mateIn2 short"],["00CpR","4r1k1/B7/2p2pK1/3n3p/8/1Q3PP1/P6r/8 b - - 0 31","e8e5 b3b8 e5e8 b8e8",601,"endgame mate mateIn2 short"],["00HEh","3R1rk1/pp3ppp/2p3b1/2n3P1/2B2q1P/5N2/PPP1QP2/4R1K1 b - - 0 23","f8d8 e2e8 d8e8 e1e8",814,"kingsideAttack mate mateIn2 middlegame sacrifice short"],["00H8a","5bk1/2R4p/6p1/8/2b1NP1P/4P1K1/r7/8 b - - 2 45","c4d3 e4f6 g8h8 c7h7",762,"arabianMate endgame mate mateIn2 short"],["00HzH","2r2Qk1/p2q2p1/1p2p1Np/3p3P/3Pb1P1/2P5/PP3R2/6K1 b - - 4 33","c8f8 f2f8 g8h7 f8h8",800,"endgame hookMate mate mateIn2 short"],["00QOa","6rk/1pp1R1p1/6Bp/2b4P/8/pP3PK1/P1P5/8 w - - 5 32","e7c7 c5d6 f3f4 d6c7",849,"crushing endgame fork short"],["00Rcs","3k4/ppp2p1r/4p2P/5n2/3Pp1N1/2P2K2/P1P3P1/7R w - - 0 30","f3e4 f5g3 e4f4 g3h1",703,"crushing endgame fork short"],["009tE","6k1/6pp/p1N2p2/1pP2bP1/5P2/8/PPP5/3K4 b - - 1 28","f6g5 c6e7 g8f7 e7f5",607,"crushing endgame fork short"],["00Bn4","1k6/pp6/4nNp1/P6p/3pr3/7P/3R1PPK/8 b - - 0 40","e4e5 f6d7 b8c7 d7e5",669,"crushing endgame fork short"],["00TAb","6k1/5pp1/p1N1b3/1n5p/1B4P1/P4P1P/2K5/8 b - - 2 42","e6d5 c6e7 g8h7 e7d5",641,"advantage endgame fork short"],["008P4","8/4k3/1p1p4/rP2p1p1/P2nP1P1/3BK3/8/R7 w - - 0 35","e3d2 d4b3 d2c3 b3a1",750,"crushing endgame fork short"],["00GBX","r6k/pp2n1pp/2nN4/4p1Br/1PB5/2P4b/P3Nb1P/R2R3K b - - 1 22","h5g5 d6f7 h8g8 f7g5",894,"advantage discoveredAttack fork middlegame short"],["00EBZ","3rr1k1/p4pp1/1pp4p/3pPQ2/1P3P2/2P3qP/P2R2P1/5RK1 w - - 1 24","f1f3 g3e1 g1h2 e1d2",853,"crushing endgame fork short"],["00PGi","3r1q1k/pppb2pp/2np4/6N1/5B2/1Q4P1/PP4PP/4R2K b - - 11 24","b7b6 g5f7 f8f7 b3f7",1062,"crushing fork middlegame short"],["00HEx","b7/5pk1/R3pn1p/8/3NP3/5P2/6PP/2rB2K1 w - - 1 31","a6a8 c1d1 g1f2 d1d4",850,"crushing endgame fork hangingPiece short"],["006yP","6R1/8/Kpk1p3/1p1pP3/6P1/PPP1r3/8/8 b - - 3 40","e3c3 g8c8 c6d7 c8c3",820,"crushing endgame rookEndgame short skewer"],["00EoE","r1b1k3/ppr4p/5p2/5p2/8/2P3P1/P4PP1/4RK1R b q - 1 23","e8f7 h1h7 f7g6 h7c7",974,"crushing endgame short skewer"],["00PrK","r7/7R/P3k3/4p2p/3b2p1/3K4/8/5R2 b - - 7 55","a8a6 h7h6 e6d5 h6a6",1016,"crushing endgame short skewer"],["uviK0","4r3/2p4p/5pp1/pk6/3B4/1N5P/1PP2KP1/8 w - - 6 31","d4f6 e8f8 f2e2 f8f6",996,"crushing endgame pin short"],["00Dt6","5rk1/p4p1p/4p1p1/5nq1/8/5QPP/5PK1/2RR4 w - - 6 35","c1b1 f5h4 g2f1 h4f3",1204,"crushing endgame pin short"],["00R2A","2kr1b1R/p5p1/8/3P1p2/8/4B3/PPPK1P2/8 w - - 1 25","c2c4 f8b4 d2d3 d8h8",734,"crushing discoveredAttack endgame short"],["00Fyu","r7/p1qbppbk/2p3p1/2pp4/4PP2/1P1P1N2/P1P3PP/3Q1RK1 b - - 2 16","d7g4 f3g5 h7g8 d1g4",977,"advantage discoveredAttack middlegame short"],["00DEc","8/p5pk/1p3b1p/3r3P/6P1/3nBN2/P4PK1/4R3 w - - 3 30","e1d1 d3f4 e3f4 d5d1",1091,"crushing discoveredAttack endgame short"],["00Rlv","r3k1nr/p1q3pp/1pb1p3/2b2p2/8/N1BQ1P2/PPP3PP/2KR3R b kq - 3 14","a8d8 d3d8 c7d8 d1d8",613,"advantage middlegame short"],["0070J","r4rk1/ppq2ppp/2nbp1b1/3p4/3Pn3/2PB1N1P/PP3PP1/R1BQRNK1 b - - 4 14","e4f2 g1f2 g6d3 d1d3",1025,"advantage hangingPiece middlegame short"],["00Htd","rnbqk2r/1p3ppp/p4b2/2Pp4/8/2N2N2/PP2PPPP/R2QKB1R w KQkq - 0 9","d1d5 f6c3 b2c3 d8d5",987,"crushing intermezzo opening short"],["00EbJ","r2q1rk1/ppp2ppp/2nbb3/8/6n1/2NPBN2/PPP1BPPP/R2QK2R w KQ - 5 9","f3g5 g4e3 f2e3 d8g5",1203,"capturingDefender crushing opening short"],["00AoZ","8/1R6/p1pk4/6bp/1QP5/P7/KP6/3r2q1 b - - 2 44","g1c5 b7d7 d6d7 b4c5",1023,"advantage deflection endgame short"],["00QHM","6k1/pp3rpp/4Nb2/4p3/1B1r4/6PK/PP5P/2R5 b - - 0 28","d4b4 c1c8 f6d8 c8d8 f7f8 d8f8",934,"endgame long mate mateIn3"],["00F6y","2k3r1/ppp2prp/1q2b3/8/Q7/2P1R1P1/P4P1P/4R1K1 b - - 3 23","e6d7 e3e8 d7e8 e1e8 g8e8 a4e8",809,"long mate mateIn3 middlegame queensideAttack sacrifice"],["00GuD","1n5k/4r1p1/p2q1rPp/1ppB4/8/3P4/PPP1RPQ1/2K4R b - - 4 25","e7e2 h1h6 g7h6 g6g7 h8h7 g7g8q",1185,"advancedPawn kingsideAttack long mate mateIn3 middlegame promotion sacrifice"],["00Aae","1R6/1P6/4pkp1/5p2/3P3p/3KP3/8/1r6 b - - 0 43","h4h3 b8f8 f6e7 b7b8q b1b8 f8b8",1018,"advancedPawn clearance crushing endgame long promotion rookEndgame"]];
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const GLYPH={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const TH={mateIn1:'Mate in 1',mateIn2:'Mate in 2',mateIn3:'Mate in 3',mateIn4:'Mate in 4',backRankMate:'Back-rank mate',smotheredMate:'Smothered mate',hookMate:'Hook mate',arabianMate:'Arabian mate',bodenMate:"Boden's mate",doubleBishopMate:'Two-bishop mate',anastasiaMate:"Anastasia's mate",fork:'Fork',pin:'Pin',skewer:'Skewer',discoveredAttack:'Discovered attack',doubleCheck:'Double check',hangingPiece:'Hanging piece',trappedPiece:'Trapped piece',deflection:'Deflection',attraction:'Attraction',sacrifice:'Sacrifice',capturingDefender:'Remove the defender',intermezzo:'In-between move',xRayAttack:'X-ray',clearance:'Clearance',interference:'Interference',promotion:'Promotion',advancedPawn:'Advanced pawn',exposedKing:'Exposed king',kingsideAttack:'Kingside attack',queensideAttack:'Queenside attack',attackingF2F7:'Attack on f2/f7',quietMove:'Quiet move',defensiveMove:'Defensive move',zugzwang:'Zugzwang',enPassant:'En passant',underPromotion:'Underpromotion'};
+const PICK=['mateIn1','mateIn2','backRankMate','fork','pin','skewer','discoveredAttack','hangingPiece','trappedPiece','deflection','attraction','sacrifice','capturingDefender','doubleCheck','promotion','attackingF2F7'];
+const themesOf=s=>String(s||'').split(/\s+/).filter(t=>TH[t]);
+const fmt=ms=>{const s=Math.round(ms/1000);if(s<60)return s+'s';const m=Math.floor(s/60);if(m<60)return m+'m '+String(s%60).padStart(2,'0')+'s';return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
+const clk=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- storage: Claude account (db) > this browser > memory ---------- */
+const Store={mode:'memory',db:null,uid:null,mem:{},chains:{},
+  async init(){try{if(window.claude&&typeof claude.use==='function'){const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+      if(db&&user){const id=await user.id();if(id){this.db=db;this.uid=id;await this.ref('index').get();this.mode='account';return}}}}catch(e){this.db=null}
+    try{localStorage.setItem('wp:t','1');localStorage.removeItem('wp:t');this.mode='browser'}catch(e){this.mode='memory'}},
+  ref(k){return this.db.collection('data/users/'+this.uid).doc(k)},
+  async get(k){if(this.mode==='account'){const s=await this.ref(k).get();return s.exists?JSON.parse(JSON.stringify(s.data())):null}
+    if(this.mode==='browser'){const v=localStorage.getItem('wp:'+k);return v?JSON.parse(v):null}return this.mem[k]||null},
+  put(k,v){const d=JSON.parse(JSON.stringify(v));this.chains[k]=(this.chains[k]||Promise.resolve()).then(async()=>{
+      if(this.mode==='account')await this.ref(k).set(d);else if(this.mode==='browser')localStorage.setItem('wp:'+k,JSON.stringify(d));else this.mem[k]=d})
+      .catch(e=>{saveLine('Could not save ('+(e&&e.code||'error')+'). Use Copy backup on the Puzzle sets tab.',true)});return this.chains[k]},
+  del(k){this.chains[k]=(this.chains[k]||Promise.resolve()).then(async()=>{if(this.mode==='account')await this.ref(k).delete();else if(this.mode==='browser')localStorage.removeItem('wp:'+k);else delete this.mem[k]}).catch(()=>{});return this.chains[k]}};
+const SAVE_TXT={account:'Progress saves to your Claude account',browser:'Progress saves in this browser only',memory:'Progress is not being saved'};
+function saveLine(t,err){const el=$('save');el.textContent=t;el.style.color=err?'var(--red)':''}
+
+/* ---------- app state ---------- */
+const S={sets:[],active:null,view:'train',ready:false};
+const G={set:null,idx:-1,q:null,pos:null,step:0,mode:'idle',failed:false,t0:0,elapsed:0,sel:-1,last:null,orient:'w',practice:false,mark:{},timer:null,startPos:null};
+const set=()=>S.sets.find(s=>s.id===S.active)||S.sets[0]||null;
+const cyc=s=>s.cycles[s.cycles.length-1];
+const cycTime=c=>Object.values(c.res).reduce((a,r)=>a+r[1],0);
+const cycOk=c=>Object.values(c.res).filter(r=>r[0]).length;
+const cycDone=(s,c)=>Object.keys(c.res).length>=s.p.length;
+const nextIdx=s=>{const c=cyc(s);return s.p.findIndex(q=>!(q[0] in c.res))};
+const target=s=>{const n=s.cycles.length;if(n<2)return 0;return cycTime(s.cycles[n-2])/2};
+function newSet(name,src,p){return{id:uid(),name,src,created:Date.now(),p,cycles:[{start:Date.now(),end:null,res:{}}]}}
+async function saveSet(s){await Store.put('set-'+s.id,s)}
+async function saveIndex(){await Store.put('index',{ids:S.sets.map(s=>s.id),active:S.active})}
+
+/* ---------- board ---------- */
+function drawBoard(){const b=$('board'),p=G.pos;if(!p){b.innerHTML='';return}
+  const legalTo=G.sel>=0?Chess.legal(p).filter(m=>m.from===G.sel).map(m=>m.to):[];
+  const chk=Chess.inCheck(p)?p.b.indexOf(p.turn==='w'?'K':'k'):-1;let h='';
+  for(let vr=0;vr<8;vr++)for(let vf=0;vf<8;vf++){const r=G.orient==='w'?7-vr:vr,f=G.orient==='w'?vf:7-vf,i=r*8+f,pc=p.b[i];
+    const cls=['sq',(r+f)%2?'l':'d'];if(G.last&&(G.last.from===i||G.last.to===i))cls.push('last');if(G.sel===i)cls.push('sel');
+    if(legalTo.includes(i))cls.push(pc?'cap':'dot');if(i===chk)cls.push('chk');if(G.mark[i])cls.push(G.mark[i]);if(G.last&&G.last.to===i)cls.push('moved');
+    const name=Chess.sqName(i);let lab=name+(pc?' '+(Chess.colorOf(pc)==='w'?'white ':'black ')+({k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'})[pc.toLowerCase()]:'');
+    h+='<button class="'+cls.join(' ')+'" data-i="'+i+'" aria-label="'+lab+'">'+(pc?'<span class="pc '+(Chess.colorOf(pc)==='w'?'pw':'pb')+'">'+GLYPH[pc.toLowerCase()]+'︎</span>':'')
+      +(vr===7?'<span class="co f">'+name[0]+'</span>':'')+(vf===0?'<span class="co r">'+name[1]+'</span>':'')+'</button>'}
+  b.innerHTML=h}
+$('board').addEventListener('click',e=>{const t=e.target.closest('.sq');if(!t||G.mode!=='you')return;const i=+t.dataset.i,p=G.pos;
+  if(G.sel>=0){const ms=Chess.legal(p).filter(m=>m.from===G.sel&&m.to===i);
+    if(ms.length){const exp=G.q[2].split(' ')[G.step]||'';const m=ms.find(x=>Chess.uci(x)===exp)||ms.find(x=>x.promo==='q')||ms[0];G.sel=-1;userMove(m);return}}
+  G.sel=(p.b[i]&&Chess.colorOf(p.b[i])===p.turn&&G.sel!==i)?i:-1;drawBoard()});
+
+/* ---------- puzzle flow ---------- */
+const moves=()=>G.q[2].split(' ');
+function sideWord(c){return c==='w'?'White':'Black'}
+function setPrompt(html){$('prompt').innerHTML=html}
+function fb(t,cls){const e=$('fb');e.className='fb'+(cls?' '+cls:'');e.innerHTML=t}
+function loadPuzzle(q,practice){clearTimeout(G.oppT);G.q=q;G.practice=!!practice;G.failed=false;G.step=0;G.sel=-1;G.last=null;G.mark={};G.elapsed=0;G.t0=0;$('clock').textContent='0:00';
+  try{G.pos=Chess.parse(q[1])}catch(e){fb('This puzzle could not be read. Skipping it.','no');return}
+  G.orient=G.pos.turn==='w'?'b':'w';G.mode='opp';drawBoard();
+  setPrompt('<span class="side '+G.orient+'"></span>'+sideWord(G.orient)+' to move. Watch their move…');fb('');
+  $('bSol').hidden=false;$('bSol').disabled=true;$('bNext').hidden=true;$('bCycle').hidden=true;renderMeta(false);
+  G.oppT=setTimeout(()=>{const m=Chess.byUci(G.pos,moves()[0]);if(!m){fb('This puzzle has a broken move list. Skipping it.','no');return}
+    const w=Chess.words(G.pos,m);G.pos=Chess.make(G.pos,m);G.last=m;G.step=1;G.mode='you';G.t0=Date.now();drawBoard();
+    setPrompt('<span class="side '+G.orient+'"></span>'+sideWord(G.orient)+' to move. Find the best move.');fb('Their last move: '+esc(w)+'.');$('bSol').disabled=false},650)}
+function userMove(m){const ms=moves(),exp=ms[G.step],after=Chess.make(G.pos,m);
+  if(Chess.uci(m)===exp||Chess.isMate(after)){G.pos=after;G.last=m;G.mark={};G.step++;drawBoard();
+    if(G.step>=ms.length||Chess.isMate(after)){finish(true);return}
+    G.mode='opp';fb(G.failed?'That\'s the move. Keep going.':'Good. Keep going…','ok');
+    G.oppT=setTimeout(()=>{const r=Chess.byUci(G.pos,ms[G.step]);if(!r){finish(true);return}const w=Chess.words(G.pos,r);G.pos=Chess.make(G.pos,r);G.last=r;G.step++;G.mode='you';drawBoard();fb('They reply: '+esc(w)+'. Your move.')},480)}
+  else{G.failed=true;G.mark={[m.from]:'bad',[m.to]:'bad'};drawBoard();setTimeout(()=>{G.mark={};drawBoard()},700);
+    fb('Not that one'+(G.practice?'':', so this counts as a miss this cycle')+'. Try again or show the solution.','no')}}
+async function showSolution(){if(G.mode!=='you')return;G.failed=true;G.mode='sol';G.elapsed=Date.now()-G.t0;$('bSol').disabled=true;const ms=moves();
+  while(G.step<ms.length){const m=Chess.byUci(G.pos,ms[G.step]);if(!m)break;const w=Chess.words(G.pos,m);G.pos=Chess.make(G.pos,m);G.last=m;G.step++;drawBoard();fb(esc(w));await sleep(900)}
+  finish(false)}
+function finish(solved){const ms=G.mode==='sol'?G.elapsed:Date.now()-G.t0;G.mode='done';const ok=solved&&!G.failed;
+  let line=[];try{let p=Chess.parse(G.q[1]);moves().forEach((u,k)=>{const m=Chess.byUci(p,u);if(!m)return;if(k>0)line.push((k%2?'You: ':'They: ')+Chess.words(p,m));p=Chess.make(p,m)})}catch(e){}
+  fb((ok?'Solved in '+fmt(ms)+'.':solved?'Found it, but this one counts as a miss.':'Here was the solution.')+'<ol class="line">'+line.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ol>',ok?'ok':'no');
+  setPrompt(ok?'Correct.':'Study the idea, then move on.');$('bSol').hidden=true;renderMeta(true);
+  const s=G.set;if(!G.practice&&s){const c=cyc(s);if(!(G.q[0] in c.res)){c.res[G.q[0]]=[ok?1:0,Math.round(ms)];if(cycDone(s,c))c.end=Date.now();saveSet(s)}
+    renderHead();if(cycDone(s,c)){$('bNext').hidden=true;showCycleDone(s);return}}
+  $('bNext').hidden=false;$('bNext').textContent=G.practice?'Back to the cycle':'Next puzzle';$('bNext').focus()}
+function renderMeta(done){const q=G.q;if(!q){$('meta').innerHTML='';return}const th=themesOf(q[4]);const show=done||$('showThemes').checked;
+  $('meta').innerHTML=(G.practice?'<b style="color:var(--warn)">Practice: not counted in your cycle.</b><br>':'')+'Rating '+esc(q[3])+(done&&/^[A-Za-z0-9]+$/.test(q[0])?' · <a href="https://lichess.org/training/'+q[0]+'">Open on Lichess</a>':'')
+    +(show&&th.length?'<div class="tags">'+th.map(t=>'<span class="tag">'+esc(TH[t])+'</span>').join('')+'</div>':'')}
+function renderHead(){const s=G.set;if(!s)return;const c=cyc(s),n=s.p.length,done=Object.keys(c.res).length,tg=target(s),used=cycTime(c);
+  $('setName').textContent=s.name;$('cyc').textContent='Cycle '+s.cycles.length+(s.cycles.length<=7?' of 7':'');
+  $('pIdx').textContent=Math.min(done+(cycDone(s,c)?0:1),n);$('pTot').textContent=n;$('cycBar').style.width=(done/n*100)+'%';
+  const tm=$('tMeter');if(tg){tm.hidden=false;const pct=Math.min(100,used/tg*100);$('tBar').style.width=pct+'%';tm.classList.toggle('over',used>tg);
+    $('pace').textContent='This cycle: '+fmt(used)+' used of a '+fmt(tg)+' target (half of cycle '+(s.cycles.length-1)+'). Aim for about '+fmt(tg/n)+' a puzzle.'}
+  else{tm.hidden=true;$('pace').textContent='Cycle 1: take your time and aim to get them right. '+(done?fmt(used)+' so far.':'')}}
+function showCycleDone(s){const c=cyc(s),k=s.cycles.length,n=s.p.length,t=cycTime(c),acc=Math.round(cycOk(c)/n*100);const prev=k>1?s.cycles[k-2]:null;
+  setPrompt('Cycle '+k+' complete.');let msg='You solved '+cycOk(c)+' of '+n+' ('+acc+'%) in '+fmt(t)+'.';
+  if(prev){const pt=cycTime(prev);msg+=' That is '+Math.abs(Math.round((1-t/pt)*100))+'% '+(t<=pt?'faster':'slower')+' than cycle '+(k-1)+'.'}
+  msg+=k>=7?' You have done the seven cycles the book suggests. Build a fresh set next, or keep going.':' Rest for a day if you can, then start cycle '+(k+1)+'. Your target: '+fmt(t/2)+'.';
+  fb(msg,'ok');$('bCycle').hidden=false;$('bCycle').textContent='Start cycle '+(k+1)}
+function nextPuzzle(){const s=G.set;if(!s){setPrompt('Build a puzzle set on the Puzzle sets tab to begin.');return}renderHead();const c=cyc(s);
+  if(cycDone(s,c)){G.q=null;G.pos=null;drawBoard();renderMeta(false);$('bSol').hidden=true;showCycleDone(s);return}
+  const i=nextIdx(s);G.idx=i;loadPuzzle(s.p[i],false)}
+$('bSol').onclick=showSolution;
+$('bNext').onclick=()=>nextPuzzle();
+$('bCycle').onclick=async()=>{const s=G.set;s.cycles.push({start:Date.now(),end:null,res:{}});await saveSet(s);nextPuzzle()};
+$('showThemes').onchange=()=>{try{localStorage.setItem('wp:themes',$('showThemes').checked?'1':'0')}catch(e){}renderMeta(G.mode==='done')};
+try{$('showThemes').checked=localStorage.getItem('wp:themes')==='1'}catch(e){}
+document.addEventListener('keydown',e=>{if(S.view!=='train'||e.target.closest('input,textarea,select'))return;if((e.key==='Enter'||e.key==='n')&&!$('bNext').hidden){e.preventDefault();nextPuzzle()}});
+G.timer=setInterval(()=>{if(S.view!=='train')return;const t=G.mode==='you'?Date.now()-G.t0:G.mode==='opp'&&G.t0?Date.now()-G.t0:G.mode==='sol'?G.elapsed:null;if(t!=null)$('clock').textContent=clk(t)},250);
+
+/* ---------- progress view ---------- */
+function renderProgress(){const s=set(),el=$('v-progress');if(!s){el.innerHTML='<h2>No puzzle set yet</h2><p class="empty">Build one on the Puzzle sets tab.</p>';return}
+  const n=s.p.length,cs=s.cycles,fin=cs.filter(c=>cycDone(s,c));const cur=cs[cs.length-1];let title;
+  if(!fin.length){const d=Object.keys(cur.res).length;title='Cycle 1 in progress: '+d+' of '+n+' done'+(d?', '+Math.round(cycOk(cur)/d*100)+'% solved so far':'')}
+  else{const k=cs.indexOf(fin[fin.length-1]),c=fin[fin.length-1],t=cycTime(c);title='Cycle '+(k+1)+': '+Math.round(cycOk(c)/n*100)+'% solved in '+fmt(t);
+    if(k>0)title+=', '+Math.abs(Math.round((1-t/cycTime(cs[k-1]))*100))+'% '+(t<=cycTime(cs[k-1])?'faster':'slower')+' than cycle '+k}
+  const all={};let att=0,okc=0;cs.forEach(c=>Object.entries(c.res).forEach(([id,r])=>{(all[id]=all[id]||[]).push(r[0]);att++;okc+=r[0]}));
+  const tt=cs.reduce((a,c)=>a+cycTime(c),0);
+  let h='<h2>'+esc(title)+'</h2><p class="note">'+esc(s.name)+' · '+n+' puzzles · started '+new Date(s.created).toLocaleDateString()+'</p>';
+  h+='<div class="stats"><div class="stat"><b>'+cs.length+'</b><span>cycle'+(cs.length>1?'s':'')+' started (aim: 7)</span></div><div class="stat"><b>'+(att?Math.round(okc/att*100):0)+'%</b><span>first-try accuracy, all cycles</span></div><div class="stat"><b>'+att+'</b><span>puzzle attempts in total</span></div><div class="stat"><b>'+fmt(tt)+'</b><span>total thinking time</span></div></div>';
+  const mx=Math.max(1,...cs.map((c,k)=>Math.max(cycTime(c),k?cycTime(cs[k-1])/2:0)));
+  h+='<h3>Time per cycle</h3><p class="note">Each bar is one pass through the set. The red tick is the target: half of the cycle before.</p><div class="rows">'+cs.map((c,k)=>{const t=cycTime(c),d=Object.keys(c.res).length,tg=k?cycTime(cs[k-1])/2:0;
+    return'<div class="row"><span>Cycle '+(k+1)+(d<n?' <small class="note">('+d+'/'+n+')</small>':'')+'</span><span class="bar"><i class="'+(tg&&t>tg&&d>=n?'r':'')+'" style="width:'+(t/mx*100)+'%"></i>'+(tg?'<s style="left:'+(tg/mx*100)+'%"></s>':'')+'</span><span class="v">'+fmt(t)+'</span></div>'}).join('')+'</div>';
+  h+='<h3>Cycles</h3><table class="stack"><thead><tr><th>Cycle</th><th class="n">Solved</th><th class="n">Accuracy</th><th class="n">Time</th><th class="n">Per puzzle</th><th class="n">Target</th><th class="n">Days</th></tr></thead><tbody>'+cs.map((c,k)=>{const d=Object.keys(c.res).length,t=cycTime(c);
+    return'<tr><td>'+(k+1)+(d<n?' (in progress)':'')+'</td><td class="n">'+cycOk(c)+' / '+d+'</td><td class="n">'+(d?Math.round(cycOk(c)/d*100)+'%':'–')+'</td><td class="n">'+fmt(t)+'</td><td class="n">'+(d?fmt(t/d):'–')+'</td><td class="n">'+(k?fmt(cycTime(cs[k-1])/2):'–')+'</td><td class="n">'+(c.end?Math.max(1,Math.ceil((c.end-c.start)/864e5)):'–')+'</td></tr>'}).join('')+'</tbody></table>';
+  const byT={};s.p.forEach(q=>{const r=all[q[0]];if(!r)return;themesOf(q[4]).forEach(t=>{const o=byT[t]=byT[t]||[0,0];o[0]+=r.reduce((a,b)=>a+b,0);o[1]+=r.length})});
+  const tl=Object.entries(byT).filter(([,v])=>v[1]>=2).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]);
+  h+='<h3>Accuracy by pattern</h3>'+(tl.length?'<p class="note">Weakest first. Patterns seen at least twice.</p><div class="rows">'+tl.map(([t,v])=>{const p=Math.round(v[0]/v[1]*100);return'<div class="row"><span>'+esc(TH[t])+'</span><span class="bar"><i class="'+(p<70?'r':'g')+'" style="width:'+p+'%"></i></span><span class="v">'+p+'% <small class="note">of '+v[1]+'</small></span></div>'}).join('')+'</div>':'<p class="empty">Solve a few puzzles to see which patterns trip you up.</p>');
+  const miss=s.p.filter(q=>all[q[0]]&&all[q[0]].includes(0)).map(q=>[q,all[q[0]].filter(x=>!x).length,all[q[0]].length]).sort((a,b)=>b[1]-a[1]).slice(0,20);
+  h+='<h3>Puzzles you keep missing</h3>'+(miss.length?'<table class="stack"><thead><tr><th>Puzzle</th><th>Patterns</th><th class="n">Missed</th><th></th></tr></thead><tbody>'+miss.map(([q,m,a])=>'<tr><td>#'+(s.p.indexOf(q)+1)+' · rating '+esc(q[3])+'</td><td>'+esc(themesOf(q[4]).map(t=>TH[t]).join(', ')||'–')+'</td><td class="n">'+m+' of '+a+'</td><td><button class="b" data-prac="'+esc(q[0])+'">Practise</button></td></tr>').join('')+'</tbody></table>':'<p class="empty">No misses yet.</p>');
+  el.innerHTML=h}
+$('v-progress').addEventListener('click',e=>{const b=e.target.closest('[data-prac]');if(!b)return;const s=set(),q=s&&s.p.find(x=>x[0]===b.dataset.prac);if(!q)return;location.hash='train';G.set=s;renderHead();loadPuzzle(q,true)});
+
+/* ---------- sets view ---------- */
+function renderSets(){const el=$('setList');if(!S.sets.length){el.innerHTML='<p class="empty">No sets yet.</p>'}else
+  el.innerHTML=S.sets.map(s=>{const c=cyc(s),d=Object.keys(c.res).length;return'<div class="setitem"><div><span class="nm">'+esc(s.name)+'</span>'+(s.id===S.active?'<span class="active-pill">Training</span>':'')+'<small>'+s.p.length+' puzzles · '+esc(s.src)+' · cycle '+s.cycles.length+', '+d+'/'+s.p.length+' done</small></div><div class="btns">'+(s.id===S.active?'':'<button class="b" data-use="'+s.id+'">Train this set</button>')+'<button class="b" data-del="'+s.id+'">Delete</button></div></div>'}).join('');
+  $('saveNote').textContent=SAVE_TXT[Store.mode]+'. '+(Store.mode==='account'?'A backup is still handy if you move to another tool.':'Copy a backup now and then so you never lose your cycles.')}
+$('setList').addEventListener('click',async e=>{const u=e.target.closest('[data-use]'),d=e.target.closest('[data-del]');
+  if(u){S.active=u.dataset.use;await saveIndex();G.set=set();renderSets();location.hash='train';nextPuzzle()}
+  if(d){const s=S.sets.find(x=>x.id===d.dataset.del);if(!s)return;if(!await confirmDlg('Delete "'+s.name+'" and all its cycle history? This cannot be undone.'))return;
+    S.sets=S.sets.filter(x=>x!==s);await Store.del('set-'+s.id);if(S.active===s.id)S.active=S.sets[0]?S.sets[0].id:null;await saveIndex();G.set=set();renderSets();if(G.set)nextPuzzle()}});
+function confirmDlg(t){return new Promise(res=>{$('dlgTxt').textContent=t;$('dlg').hidden=false;$('dlgNo').focus();const done=v=>{$('dlg').hidden=true;res(v)};$('dlgYes').onclick=()=>done(true);$('dlgNo').onclick=()=>done(false)})}
+$('chips').innerHTML=PICK.map(t=>'<label class="chip"><input type="checkbox" value="'+t+'">'+esc(TH[t])+'</label>').join('');
+const NOTES={starter:'47 hand-picked Lichess puzzles rated about 450–1450: mates, forks, pins, skewers, discovered attacks and more. Ready straight away.',
+  live:'Fetches fresh puzzles from Lichess. Lichess blocks this inside the Claude viewer, so it works when you open this page as a file in your own browser.',
+  file:'Download lichess_db_puzzle.csv.zst (about 270 MB, 5M+ rated puzzles) from <a href="https://database.lichess.org/#puzzles">database.lichess.org</a>, then pick it here. Nothing is uploaded: the file is read on your device. Scanning the whole file takes a minute or two.'};
+function srcChanged(){const v=document.querySelector('input[name=src]:checked').value;$('srcNote').innerHTML=NOTES[v];$('fFile').hidden=v!=='file';$('fRating').hidden=v!=='file';$('fDiff').hidden=v!=='live';
+  if(v==='starter')$('nPz').value=Math.min(+$('nPz').value||47,47);else if(+$('nPz').value===47)$('nPz').value=100}
+document.querySelectorAll('input[name=src]').forEach(r=>r.onchange=srcChanged);srcChanged();
+const msg=(t,c)=>{const e=$('buildMsg');e.className='msg'+(c?' '+c:'');e.innerHTML=t};
+function validate(q){try{let p=Chess.parse(q[1]);for(const u of String(q[2]).split(' ')){const m=Chess.byUci(p,u);if(!m)return false;p=Chess.make(p,m)}return true}catch(e){return false}}
+let stopFlag={v:false};
+$('bStop').onclick=()=>{stopFlag.v=true};
+$('bBuild').onclick=async()=>{const src=document.querySelector('input[name=src]:checked').value,themes=[...document.querySelectorAll('#chips input:checked')].map(x=>x.value);
+  const n=Math.max(5,Math.min(500,+$('nPz').value||50));let p=[];stopFlag={v:false};$('bBuild').disabled=true;
+  try{if(src==='starter'){p=STARTER.filter(q=>!themes.length||themes.some(t=>(' '+q[4]+' ').includes(' '+t+' ')));p=shuffle(p).slice(0,n)}
+    else if(src==='live')p=await fromLichess(n,themes,$('diff').value);
+    else{const f=$('file').files[0];if(!f){msg('Pick the database file first.','err');return}$('bStop').hidden=false;p=await fromFile(f,n,themes,+$('rMin').value||0,+$('rMax').value||4000)}
+    p=p.filter(validate).slice(0,n);
+    if(p.length<5){msg(p.length?'Only '+p.length+' puzzles found. Widen the rating range or pick fewer themes.':'No puzzles found with those settings.','err');return}
+    p=$('order').value==='rating'?p.sort((a,b)=>a[3]-b[3]):shuffle(p);
+    const nm=$('setNm').value.trim()||(themes.length?themes.map(t=>TH[t]).slice(0,3).join(', '):({starter:'Starter mix',live:'Lichess mix',file:'Database mix'})[src])+' ('+p.length+')';
+    const s=newSet(nm,({starter:'starter set',live:'Lichess online',file:'Lichess database'})[src],p);S.sets.push(s);S.active=s.id;await saveSet(s);await saveIndex();
+    msg('Built "'+esc(nm)+'" with '+p.length+' puzzles. It is now your training set.','ok');$('setNm').value='';renderSets();G.set=s;nextPuzzle()}
+  catch(e){msg(esc(e&&e.message||'Something went wrong.'),'err')}
+  finally{$('bBuild').disabled=false;$('bStop').hidden=true}};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---------- Lichess API ---------- */
+function fromApi(it){try{const g=it.game||{},z=it.puzzle||{};const sol=z.solution||[];if(!sol.length)return null;
+  const toks=String(g.pgn||'').split(/\s+/).map(t=>t.replace(/^\d+\.+/,'')).filter(t=>t&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t));
+  for(const L of[toks.length,(z.initialPly|0)+1,z.initialPly|0]){if(L<1||L>toks.length)continue;let p=Chess.parse(START),prev=null,last=null,ok=true;
+    for(let i=0;i<L;i++){const m=Chess.bySan(p,toks[i]);if(!m){ok=false;break}prev=p;last=m;p=Chess.make(p,m)}
+    if(!ok||!last||!Chess.byUci(p,sol[0]))continue;const q=[String(z.id),Chess.fen(prev),[Chess.uci(last)].concat(sol).join(' '),z.rating|0,(z.themes||[]).join(' ')];if(validate(q))return q}}catch(e){}return null}
+async function fromLichess(n,themes,diff){const out=new Map(),angles=themes.length?themes:['mix'];let ai=0,fails=0;
+  msg('Contacting Lichess…');
+  while(out.size<n&&fails<4&&!stopFlag.v){const a=angles[ai++%angles.length];
+    try{const r=await fetch('https://lichess.org/api/puzzle/batch/'+encodeURIComponent(a)+'?nb='+Math.min(50,n-out.size)+'&difficulty='+encodeURIComponent(diff),{headers:{Accept:'application/json'}});
+      if(r.status===429){msg('Lichess asked us to slow down. Waiting a minute…');await sleep(61000);continue}
+      if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();const before=out.size;(j.puzzles||[]).forEach(it=>{const q=fromApi(it);if(q)out.set(q[0],q)});
+      if(out.size===before)fails++;msg('Fetched '+out.size+' of '+n+' puzzles from Lichess…')}
+    catch(e){fails++;if(!out.size&&fails>=2){
+      try{const r=await fetch('https://lichess.org/api/puzzle/next?angle='+encodeURIComponent(a)+'&difficulty='+encodeURIComponent(diff));if(r.ok){const q=fromApi(await r.json());if(q){out.set(q[0],q);fails=0;continue}}}catch(e2){}
+      throw new Error('Could not reach Lichess from here. Inside the Claude viewer outside connections are blocked; open this page as a file in your browser, or use the database file option.')}}
+    await sleep(400)}
+  return[...out.values()]}
+
+/* ---------- Lichess database file (.csv.zst or .csv), read locally ---------- */
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)})}
+async function fromFile(file,n,themes,lo,hi){const zst=/\.zst$/i.test(file.name);
+  if(zst&&!window.fzstd){msg('Loading the decompressor…');try{await loadScript('https://cdn.jsdelivr.net/npm/fzstd@0.1.1/umd/index.js')}catch(e){try{await loadScript('https://unpkg.com/fzstd@0.1.1/umd/index.js')}catch(e2){}}
+    if(!window.fzstd)throw new Error('Could not load the .zst decompressor. Unpack the file to .csv first (for example with 7-Zip or "zstd -d"), then pick the .csv.')}
+  const R=n+25,res=[],td=new TextDecoder();let rest='',match=0,lines=0,read=0;
+  const line=L=>{lines++;const c=L.split(',');if(c.length<8||c[0]==='PuzzleId')return;const r=+c[3];if(!(r>=lo&&r<=hi))return;if(+c[5]<75||+c[6]<50)return;
+    if(themes.length&&!themes.some(t=>(' '+c[7]+' ').includes(' '+t+' ')))return;match++;const q=[c[0],c[1],c[2],r,c[7]];
+    if(res.length<R)res.push(q);else{const j=Math.floor(Math.random()*match);if(j<R)res[j]=q}};
+  const text=t=>{const ls=(rest+t).split('\n');rest=ls.pop();for(const L of ls)line(L)};
+  const reader=file.stream().getReader();let dec=null,prev=null,k=0;
+  if(zst)dec=new fzstd.Decompress(chunk=>text(td.decode(chunk,{stream:true})));
+  const show=()=>msg('Reading '+Math.round(read/file.size*100)+'%: '+lines.toLocaleString()+' puzzles checked, '+match.toLocaleString()+' match.');
+  for(;;){const {done,value}=await reader.read();
+    if(done){if(dec&&prev)dec.push(prev,true);break}read+=value.length;
+    if(dec){if(prev)dec.push(prev,false);prev=value}else text(td.decode(value,{stream:true}));
+    if(++k%24===0){show();await sleep(0)}if(stopFlag.v){try{reader.cancel()}catch(e){}break}}
+  if(rest)line(rest);show();return res}
+
+/* ---------- backup ---------- */
+$('bCopy').onclick=async()=>{const t=JSON.stringify({app:'woodpecker',v:1,active:S.active,sets:S.sets});try{await navigator.clipboard.writeText(t);$('bkMsg').className='msg ok';$('bkMsg').textContent='Backup copied ('+Math.round(t.length/1024)+' KB). Paste it somewhere safe, like a note.'}
+  catch(e){$('restoreBox').hidden=false;$('restoreTxt').value=t;$('restoreTxt').select();$('bkMsg').className='msg';$('bkMsg').textContent='Copying was blocked, so the backup is in the box above. Select it and copy.'}};
+$('bRestoreOpen').onclick=()=>{$('restoreBox').hidden=false;$('restoreTxt').value='';$('restoreTxt').focus()};
+$('bRestore').onclick=async()=>{try{const d=JSON.parse($('restoreTxt').value);if(!d||d.app!=='woodpecker'||!Array.isArray(d.sets))throw 0;
+    const ok=d.sets.filter(s=>s&&s.id&&Array.isArray(s.p)&&Array.isArray(s.cycles)&&s.cycles.length).map(s=>({id:String(s.id),name:String(s.name||'Restored set'),src:String(s.src||'backup'),created:+s.created||Date.now(),p:s.p.filter(q=>Array.isArray(q)&&validate(q)),cycles:s.cycles}));
+    for(const s of ok){S.sets=S.sets.filter(x=>x.id!==s.id);S.sets.push(s);await saveSet(s)}S.active=ok.some(s=>s.id===d.active)?String(d.active):(ok[0]||{}).id||S.active;await saveIndex();
+    $('bkMsg').className='msg ok';$('bkMsg').textContent='Restored '+ok.length+' set'+(ok.length===1?'':'s')+'.';$('restoreBox').hidden=true;G.set=set();renderSets();nextPuzzle()}
+  catch(e){$('bkMsg').className='msg err';$('bkMsg').textContent='That does not look like a Woodpecker backup.'}};
+
+/* ---------- views ---------- */
+function route(){const v=(location.hash||'#train').slice(1);S.view=['train','progress','sets'].includes(v)?v:'train';
+  for(const k of['train','progress','sets'])$('v-'+k).hidden=k!==S.view;document.querySelectorAll('.nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===S.view));
+  if(S.view==='progress')renderProgress();if(S.view==='sets')renderSets()}
+window.addEventListener('hashchange',route);
+
+/* ---------- start ---------- */
+(async()=>{route();$('pan').classList.add('loading');G.pos=Chess.parse(START);G.orient='w';drawBoard();
+  await Store.init();
+  try{const idx=await Store.get('index');if(idx&&Array.isArray(idx.ids)){for(const id of idx.ids){const s=await Store.get('set-'+id);if(s&&Array.isArray(s.p))S.sets.push(s)}S.active=idx.active}}
+  catch(e){saveLine('Could not load saved progress.',true)}
+  if(!S.sets.length){const s=newSet('Starter set (47)','starter set',STARTER.slice().sort((a,b)=>a[3]-b[3]));S.sets.push(s);S.active=s.id;await saveSet(s);await saveIndex()}
+  if(!S.sets.some(s=>s.id===S.active))S.active=S.sets[0].id;
+  saveLine(SAVE_TXT[Store.mode]+'.');S.ready=true;$('pan').classList.remove('loading');G.set=set();nextPuzzle();route()})();
+}
+</script>
+</body></html>
