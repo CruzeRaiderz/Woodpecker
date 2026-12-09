@@ -97,7 +97,7 @@ h2{font-size:clamp(26px,3.6vw,38px);margin-bottom:10px}h3{font-size:19px;margin:
 .sq.cap::after{content:"";position:absolute;inset:5%;border-radius:50%;border:5px solid rgba(20,30,40,.28)}
 .sq:focus-visible{outline:3px solid #1e78ff;outline-offset:-3px;z-index:2}
 .sq.lift .pc{opacity:.3}
-.pc{position:relative;z-index:1;pointer-events:none;width:94%;height:94%;display:block}
+.pc{z-index:1;pointer-events:none;display:block}.sq .pc{position:absolute;inset:4%}
 .pc svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 1.5px 1.2px rgba(0,0,0,.35))}
 .pcdefs{position:absolute;width:0;height:0;overflow:hidden}
 .pset{display:flex;gap:8px;align-items:center}.pset i{display:block;width:30px;height:30px}
@@ -294,7 +294,7 @@ function pieceSVG(pc,ps){if((ps||D.pieces)==='icon'){const w=Chess.colorOf(pc)==
   if(w)return '<svg viewBox="2 0 41 44.2" aria-hidden="true"><g fill="#fff" stroke="#151515" stroke-width="1.5" stroke-linejoin="round">'+sh.replace(/class="ey"/g,'fill="#151515" stroke="none"')+'</g></svg>';
   return '<svg viewBox="2 0 41 44.2" aria-hidden="true"><g fill="#151515" stroke="#151515" stroke-width="2.6" stroke-linejoin="round">'+sh.replace(/class="ey"/g,'fill="#151515"')+'</g><g fill="#151515" stroke="#fff" stroke-width=".75" stroke-linejoin="round">'+sh.replace(/class="ey"/g,'fill="#fff" stroke="none"')+'</g></svg>'}
   if((ps||D.pieces)==='flat'){const w=Chess.colorOf(pc)==='w',k=w?'pink':'teal',c=PCOL[k];
-  return '<svg viewBox="5.5 -1.2 34 45.6" aria-hidden="true"><g fill="url(#g_'+k+')" stroke="'+c[4]+'" stroke-width=".45" stroke-linejoin="round">'+FSHAPE[pc.toLowerCase()].replace(/class="ey"/g,'fill="'+c[4]+'" stroke="none"').replace(/class="sl"/g,'stroke="'+c[4]+'"')+'</g></svg>'}
+  return '<svg viewBox="5 -.8 35 45" aria-hidden="true"><g fill="url(#g_'+k+')" stroke="'+c[4]+'" stroke-width=".45" stroke-linejoin="round">'+FSHAPE[pc.toLowerCase()].replace(/class="ey"/g,'fill="'+c[4]+'" stroke="none"').replace(/class="sl"/g,'stroke="'+c[4]+'"')+'</g></svg>'}
 const w=Chess.colorOf(pc)==='w',set=PSET[ps||D.pieces]||PSET.wood,k=set[w?0:1],c=PCOL[k];
   return '<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="url(#g_'+k+')" stroke="'+c[4]+'" stroke-width=".9" stroke-linejoin="round">'+PSHAPE[pc.toLowerCase()].replace(/class="ey"/g,'fill="'+c[4]+'" stroke="none"')+'</g></svg>'}
 const THEMES=[['mix','Healthy mix','A bit of everything'],['mateIn1','Mate in 1','Find the finishing blow'],['mateIn2','Mate in 2','Two-move mating nets'],['mateIn3','Mate in 3','Longer mating attacks'],['backRankMate','Back-rank mate','The trapped king on the edge'],['fork','Forks','One piece, two targets'],['pin','Pins','Freeze a piece to its king or queen'],['skewer','Skewers','Attack through a big piece'],['discoveredAttack','Discovered attacks','Move one piece, unmask another'],['hangingPiece','Hanging pieces','Spot free material'],['trappedPiece','Trapped pieces','Win a piece with no escape'],['deflection','Deflection','Pull a defender away'],['attraction','Attraction','Lure a piece onto a bad square'],['sacrifice','Sacrifices','Give material to win more'],['capturingDefender','Remove the defender','Take the piece that guards'],['promotion','Promotion','Push the pawn home'],['opening','Opening tactics','Early traps and tricks'],['endgame','Endgame tactics','Few pieces, sharp ideas']];
