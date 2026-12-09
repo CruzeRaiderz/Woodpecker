@@ -97,9 +97,10 @@ h2{font-size:clamp(26px,3.6vw,38px);margin-bottom:10px}h3{font-size:19px;margin:
 .sq.cap::after{content:"";position:absolute;inset:5%;border-radius:50%;border:5px solid rgba(20,30,40,.28)}
 .sq:focus-visible{outline:3px solid #1e78ff;outline-offset:-3px;z-index:2}
 .sq.lift .pc{opacity:.3}
-.pc{position:relative;z-index:1;font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols 2",serif;pointer-events:none}
-.pw{color:#fff;-webkit-text-stroke:1.4px #222;text-shadow:0 2px 2px rgba(0,0,0,.25)}
-.pb{color:#1c1c1c;-webkit-text-stroke:.6px #000;text-shadow:0 2px 2px rgba(0,0,0,.25)}
+.pc{position:relative;z-index:1;pointer-events:none;width:94%;height:94%;display:block}
+.pc svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 1.5px 1.2px rgba(0,0,0,.35))}
+.pcdefs{position:absolute;width:0;height:0;overflow:hidden}
+.pset{display:flex;gap:8px;align-items:center}.pset i{display:block;width:30px;height:30px}
 .co{position:absolute;font:700 11px/1 "Source Sans 3",sans-serif;opacity:.75;pointer-events:none}
 .co.f{right:3px;bottom:3px}.co.r{left:3px;top:3px}.sq.l .co{color:var(--dsq)}.sq.d .co{color:var(--lsq)}
 #ghost{position:fixed;pointer-events:none;z-index:60;transform:translate(-50%,-55%);line-height:1}
@@ -265,6 +266,22 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const GLYPH={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+/* Turned-wood style pieces, drawn as shaded SVG. Colour sets from the four styles: tan, brown, light grey, black. */
+const PIECE_SETS=[['wood','Wood','Tan against brown'],['stone','Stone','Light grey against black'],['ebony','Tan and ebony','Tan against black']];
+const PCOL={tan:['#fbe6c4','#e9c493','#c99460','#8a5a2b','#5e3a17'],brown:['#d39a63','#a8692f','#7d4718','#4f2a0b','#2e1704'],grey:['#ffffff','#ececec','#c9c9c9','#8e8e8e','#5a5a5a'],black:['#8a8a8a','#4a4a4a','#262626','#0d0d0d','#000000']};
+const PSET={wood:['tan','brown'],stone:['grey','black'],ebony:['tan','black']};
+(function(){let g='';for(const k in PCOL){const c=PCOL[k];g+='<linearGradient id="g_'+k+'" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="'+c[2]+'"/><stop offset=".28" stop-color="'+c[0]+'"/><stop offset=".5" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[3]+'"/></linearGradient>'}
+  const d=document.createElement('div');d.className='pcdefs';d.setAttribute('aria-hidden','true');d.innerHTML='<svg width="0" height="0"><defs>'+g+'</defs></svg>';document.body.appendChild(d)})();
+const BASE='<path d="M11.5 35.5h22l1.6 3h-25.2z"/><path d="M8.8 38.5h27.4a2 2 0 0 1 2 2v2h-31.4v-2a2 2 0 0 1 2-2z"/>';
+const PSHAPE={
+ p:BASE+'<path d="M16.5 35.5C18 31 19 27.5 19.3 24h6.4c.3 3.5 1.3 7 2.8 11.5z"/><ellipse cx="22.5" cy="23.6" rx="6.2" ry="1.9"/><circle cx="22.5" cy="16" r="6"/>',
+ r:BASE+'<path d="M14 35.5l1.6-17h13.8l1.6 17z"/><path d="M12.8 16h19.4v3H12.8z"/><path d="M12.8 16V8.5h4v3h3.2v-3h5v3h3.2v-3h4V16z"/>',
+ b:BASE+'<path d="M15.5 35.5C17 31 19 27 19.4 23.5h6.2c.4 3.5 2.4 7.5 3.9 12z"/><ellipse cx="22.5" cy="23" rx="7" ry="2"/><path d="M22.5 7.5C16.8 11.3 15.8 16.5 17.4 21.2h10.2c1.6-4.7.6-9.9-5.1-13.7z"/><path d="M25 11.2l-3.4 5.6" fill="none" stroke-width="1.3"/><circle cx="22.5" cy="6" r="1.9"/>',
+ q:BASE+'<path d="M14 35.5C16 30 18 25.5 19 21h7c1 4.5 3 9 5 14.5z"/><ellipse cx="22.5" cy="23.5" rx="6.4" ry="1.7"/><ellipse cx="22.5" cy="20" rx="7.6" ry="2"/><path d="M15.2 18.6L16.6 9.6l3 5.2 2.9-6.7 2.9 6.7 3-5.2 1.4 9z"/><circle cx="16.5" cy="8.6" r="1.6"/><circle cx="22.5" cy="6.6" r="1.7"/><circle cx="28.5" cy="8.6" r="1.6"/>',
+ k:BASE+'<path d="M14 35.5C16 30 18 25.5 19 21h7c1 4.5 3 9 5 14.5z"/><ellipse cx="22.5" cy="23.5" rx="6.4" ry="1.7"/><ellipse cx="22.5" cy="20.2" rx="7.6" ry="2"/><path d="M16.2 19C15 14 17.6 10.6 22.5 10.6S30 14 28.8 19z"/><path d="M21.2 2.6h2.6v2.6h2.6v2.5h-2.6v3h-2.6v-3h-2.6V5.2h2.6z"/>',
+ n:BASE+'<path d="M14.6 35.5c-.3-5.8 3.4-8.8 4.6-11.6-3.4.9-6.2 2.2-7.8 1-2-1.5-1.4-4 .6-6 2.2-2.1 5-4.8 6-8.2l-.9-3.6 3 2 1.5-2.5 1.6 2.5c6.4 1.2 9.4 6.8 8.9 14.6-.3 5-1 8-.5 11.8z"/><path d="M24.6 10.4c4.6 2.6 6.2 8.4 5.2 16.4" fill="none" stroke-width="1.1"/><circle cx="18.6" cy="14.4" r="1.05" class="ey"/><circle cx="12.6" cy="22.2" r=".7" class="ey"/>'};
+function pieceSVG(pc,ps){const w=Chess.colorOf(pc)==='w',set=PSET[ps||D.pieces]||PSET.wood,k=set[w?0:1],c=PCOL[k];
+  return '<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="url(#g_'+k+')" stroke="'+c[4]+'" stroke-width=".9" stroke-linejoin="round">'+PSHAPE[pc.toLowerCase()].replace(/class="ey"/g,'fill="'+c[4]+'" stroke="none"')+'</g></svg>'}
 const THEMES=[['mix','Healthy mix','A bit of everything'],['mateIn1','Mate in 1','Find the finishing blow'],['mateIn2','Mate in 2','Two-move mating nets'],['mateIn3','Mate in 3','Longer mating attacks'],['backRankMate','Back-rank mate','The trapped king on the edge'],['fork','Forks','One piece, two targets'],['pin','Pins','Freeze a piece to its king or queen'],['skewer','Skewers','Attack through a big piece'],['discoveredAttack','Discovered attacks','Move one piece, unmask another'],['hangingPiece','Hanging pieces','Spot free material'],['trappedPiece','Trapped pieces','Win a piece with no escape'],['deflection','Deflection','Pull a defender away'],['attraction','Attraction','Lure a piece onto a bad square'],['sacrifice','Sacrifices','Give material to win more'],['capturingDefender','Remove the defender','Take the piece that guards'],['promotion','Promotion','Push the pawn home'],['opening','Opening tactics','Early traps and tricks'],['endgame','Endgame tactics','Few pieces, sharp ideas']];
 const TH=Object.fromEntries(THEMES.map(t=>[t[0],t[1]]));Object.assign(TH,{mateIn4:'Mate in 4',smotheredMate:'Smothered mate',hookMate:'Hook mate',arabianMate:'Arabian mate',bodenMate:"Boden's mate",doubleBishopMate:'Two-bishop mate',anastasiaMate:"Anastasia's mate",doubleCheck:'Double check',intermezzo:'In-between move',xRayAttack:'X-ray',clearance:'Clearance',interference:'Interference',advancedPawn:'Advanced pawn',exposedKing:'Exposed king',kingsideAttack:'Kingside attack',queensideAttack:'Queenside attack',attackingF2F7:'Attack on f2/f7',quietMove:'Quiet move',defensiveMove:'Defensive move',zugzwang:'Zugzwang',enPassant:'En passant',underPromotion:'Underpromotion',yourGame:'From your game',blunder:'Blunder',mistake:'Mistake'});
 delete TH.mix;
@@ -283,7 +300,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 
 /* ================= saved state (this browser) ================= */
 const KEY='peck:v1';let canSave=true;
-const D=Object.assign({sets:[],active:null,review:{},days:{},goal:15,hearts:{on:false,n:5,since:0},li:{user:'',token:''},games:[],showThemes:false},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){canSave=false;return{}}})());
+const D=Object.assign({sets:[],active:null,review:{},days:{},goal:15,hearts:{on:false,n:5,since:0},li:{user:'',token:''},games:[],showThemes:false,pieces:'wood'},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){canSave=false;return{}}})());
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D));canSave=true}catch(e){canSave=false}}
 
 /* hearts: 5 max, one back every 5 hours */
@@ -327,7 +344,7 @@ function drawBoard(){const b=$('board'),p=G.pos;if(!p){b.innerHTML='';return}
     if(legalTo.includes(i))cls.push(pc?'cap':'dot');if(i===chk)cls.push('chk');if(G.mark[i])cls.push(G.mark[i]);if(G.last&&G.last.to===i)cls.push('moved');
     if(G.drag&&G.drag.lift&&G.drag.from===i)cls.push('lift');
     const name=Chess.sqName(i);const lab=name+(pc?' '+(Chess.colorOf(pc)==='w'?'white ':'black ')+Chess.words?({k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'})[pc.toLowerCase()]:'':'');
-    h+='<button class="'+cls.join(' ')+'" data-i="'+i+'" aria-label="'+lab+'">'+(pc?'<span class="pc '+(Chess.colorOf(pc)==='w'?'pw':'pb')+'">'+GLYPH[pc.toLowerCase()]+'︎</span>':'')
+    h+='<button class="'+cls.join(' ')+'" data-i="'+i+'" aria-label="'+lab+'">'+(pc?'<span class="pc">'+pieceSVG(pc)+'</span>':'')
       +(vr===7?'<span class="co f">'+name[0]+'</span>':'')+(vf===0?'<span class="co r">'+name[1]+'</span>':'')+'</button>'}
   b.innerHTML=h}
 function tryMove(from,to){const ms=Chess.legal(G.pos).filter(m=>m.from===from&&m.to===to);if(!ms.length)return false;
@@ -338,7 +355,7 @@ $('board').addEventListener('pointerdown',e=>{const t=e.target.closest('.sq');if
   if(G.sel>=0&&G.sel!==i&&tryMove(G.sel,i))return;
   if(own(i)){G.sel=i;G.drag={from:i,x:e.clientX,y:e.clientY,lift:false,w:t.getBoundingClientRect().width};$('board').setPointerCapture(e.pointerId)}else G.sel=-1;drawBoard()});
 $('board').addEventListener('pointermove',e=>{const d=G.drag;if(!d)return;const gh=$('ghost');
-  if(!d.lift&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>6){d.lift=true;const pc=G.pos.b[d.from];gh.className='pc '+(Chess.colorOf(pc)==='w'?'pw':'pb');gh.style.fontSize=(d.w*.82)+'px';gh.textContent=GLYPH[pc.toLowerCase()]+'︎';gh.hidden=false;drawBoard()}
+  if(!d.lift&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>6){d.lift=true;const pc=G.pos.b[d.from];gh.className='pc';gh.style.width=gh.style.height=(d.w*.94)+'px';gh.innerHTML=pieceSVG(pc);gh.hidden=false;drawBoard()}
   if(d.lift){gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px'}});
 function endDrag(e){const d=G.drag;if(!d)return;G.drag=null;$('ghost').hidden=true;
   if(d.lift){const to=sqAt(e.clientX,e.clientY);if(to>=0&&to!==d.from&&G.mode==='you'&&tryMove(d.from,to))return}drawBoard()}
@@ -508,10 +525,14 @@ function renderStreak(){const el=$('v-streak'),s=streak(),t=today();const [y,m,d
   el.innerHTML='<h2>'+(s?s+'-day streak. Keep it going':'Start a streak today')+'</h2><div class="two"><div><div class="stats"><div class="stat"><b>'+s+'</b><span>current streak (days)</span></div><div class="stat"><b>'+best+'</b><span>best streak</span></div><div class="stat"><b>'+tot+'</b><span>puzzles solved, all time</span></div></div>'
    +'<div class="cal">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<span class="h">'+x+'</span>').join('')+cells+'</div><p class="note">Dark green: goal met. Light green: some practice. A day counts toward the streak when you reach your daily goal.</p></div>'
    +'<div class="card"><b>Daily goal</b><div class="seg" id="goalSeg"></div><p class="note">Time counts while you are solving: from their move to your answer.</p>'
+   +'<b style="margin-top:12px">Piece colours</b><div class="seg" id="pcSeg"></div>'
    +'<b style="margin-top:12px">Hearts</b><label class="sw"><input type="checkbox" id="hOn"'+(D.hearts.on?' checked':'')+'> Use hearts: 5 to start, lose one per miss, one returns every 5 hours</label><p class="note">Hearts make each move count. Leave them off if you just want to practise freely.</p>'
    +'<b style="margin-top:12px">Backup</b><p class="note">Progress saves in this browser only. Copy a backup now and then; paste it back to restore, or to move to another browser.</p><div class="btns"><button class="b" id="bCopy">Copy backup</button><button class="b" id="bRest">Restore</button></div><textarea id="bkTxt" hidden spellcheck="false"></textarea><button class="b p" id="bRestGo" hidden>Restore this backup</button><p class="msg" id="bkMsg"></p></div></div>';
   radios($('goalSeg'),'goal',[5,10,15,30,60].map(n=>[n,n<60?n+' min':'1 hour']),D.goal);
   $('goalSeg').onchange=()=>{D.goal=+pick('goal');save();hud();renderStreak()};
+  radios($('pcSeg'),'pcs',PIECE_SETS,D.pieces);
+  $('pcSeg').querySelectorAll('.opt span').forEach((sp,i)=>{const k=PIECE_SETS[i][0];sp.insertAdjacentHTML('afterbegin','<em class="pset"><i>'+pieceSVG('N',k)+'</i><i>'+pieceSVG('n',k)+'</i></em>')});
+  $('pcSeg').onchange=()=>{D.pieces=pick('pcs');save();drawBoard();renderStreak()};
   $('hOn').onchange=e=>{D.hearts.on=e.target.checked;save();hud()};
   const bk=(t,c)=>{$('bkMsg').className='msg'+(c?' '+c:'');$('bkMsg').textContent=t};
   $('bCopy').onclick=async()=>{const t=JSON.stringify({app:'peck',v:1,data:D});try{await navigator.clipboard.writeText(t);bk('Backup copied ('+Math.round(t.length/1024)+' KB). Paste it into a note to keep it safe.','ok')}catch(e){$('bkTxt').hidden=false;$('bkTxt').value=t;$('bkTxt').select();bk('Copying was blocked, so the backup is in the box. Select it and copy.')}};
