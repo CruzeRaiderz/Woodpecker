@@ -31,7 +31,7 @@ h2{font-size:clamp(26px,3.6vw,38px);margin-bottom:10px}h3{font-size:19px;margin:
 </style>
 <header class="top">
   <a class="brand" href="#puzzles"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 27V12c0-4 3-7 7-7 3 0 5 1.5 6 4l6 2-6 1.5c-.5 1-1.3 1.8-2.3 2.3L19 27z" fill="currentColor"/><path d="M14 5.5c1-2 3.6-3 6-2.2-1.3.3-2.3 1-3 2.2z" fill="var(--red)"/><circle cx="18" cy="9" r="1.2" fill="var(--bg)"/></svg>Peck</a>
-  <nav class="nav" aria-label="Views"><a href="#puzzles" data-v="puzzles">Puzzles</a><a href="#practice" data-v="practice">Practice</a><a href="#grow" data-v="grow">Grow</a><a href="#streak" data-v="streak">Streak</a><a href="#games" data-v="games">My games</a></nav>
+  <nav class="nav" aria-label="Views"><a href="#puzzles" data-v="puzzles">Puzzles</a><a href="#practice" data-v="practice">Practice</a><a href="#grow" data-v="grow">Grow</a><a href="#streak" data-v="streak">Streak</a><a href="#games" data-v="games">My games</a><a href="#openings" data-v="openings">Openings</a></nav>
   <div class="hud"><span id="hudStreak"></span><span class="hearts" id="hudHearts"></span></div>
 </header>
 <main>
@@ -186,6 +186,67 @@ select,input[type=text],input[type=password]{font:16px "Source Sans 3",sans-seri
     </div>
   </div>
   <h3>Recently added from your games</h3><div id="gList"></div>
+</section>
+<!-- ============ OPENINGS ============ -->
+<style>
+.opbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.optabs{display:flex;gap:6px;flex-wrap:wrap}.optabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opstats{display:flex;gap:18px;flex-wrap:wrap;color:var(--mut);font-size:15px}.opstats b{color:var(--ink);font-size:18px;margin-right:4px}
+.opline{font:600 15px/1.6 "Source Sans 3",sans-serif;display:flex;flex-wrap:wrap;gap:2px 4px;min-height:26px}
+.opline button{border:0;background:none;padding:1px 4px;border-radius:6px;cursor:pointer;color:var(--ink);font:inherit}.opline button:hover{background:var(--line)}
+.opline button.cur{background:var(--ink);color:var(--bg)}.opline .n{color:var(--mut);font-weight:400}
+.mvlist{display:grid;gap:6px}.mv{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.mv:hover{border-color:var(--mut)}.mv b{font-size:16px}.mv small{color:var(--mut);font-size:13px}.mv.mine{border-color:var(--ok);box-shadow:inset 3px 0 0 var(--ok)}
+.mv .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--line);white-space:nowrap}.mv.mine .tag{background:var(--ok);color:#fff}
+.wdl{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:4px;background:var(--line)}.wdl i{display:block}.wdl .w{background:#f4f4f4;border:1px solid #bbb}.wdl .d{background:#9a9a9a}.wdl .l{background:#333}
+.gap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.opmode{display:none}.opmode.on{display:grid;gap:14px}
+textarea.optxt{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+</style>
+<section id="v-openings" class="band" hidden>
+  <div class="opbar">
+    <div class="optabs" role="group" aria-label="Repertoire"><button class="b" id="opW" aria-pressed="true">My White</button><button class="b" id="opB" aria-pressed="false">My Black</button></div>
+    <div class="opstats" id="opStats"></div>
+    <div class="optabs" role="group" aria-label="Mode"><button class="b" id="opmBuild" aria-pressed="true">Build</button><button class="b" id="opmDrill" aria-pressed="false">Drill</button><button class="b" id="opmGaps" aria-pressed="false">Gaps</button></div>
+  </div>
+  <div class="trainer">
+    <div class="bw"><div id="opBoard" class="board" aria-label="Opening board"></div>
+      <div class="btns" style="margin-top:10px"><button class="b" id="opStart" aria-label="Back to the start">⏮ Start</button><button class="b" id="opBack" aria-label="Back one move">◀ Back</button><button class="b" id="opFwd" aria-label="Forward along your line">Forward ▶</button><button class="b" id="opFlip">Flip</button></div>
+    </div>
+    <div class="pan">
+      <div class="opmode on" id="opmodeBuild">
+        <div class="opline" id="opLine" aria-label="Moves so far"></div>
+        <p class="prompt" id="opPrompt"></p>
+        <div class="mvlist" id="opMine"></div>
+        <div><b id="opPopT">Popular here</b> <small class="note" id="opPopNote"></small><div class="mvlist" id="opPop" style="margin-top:8px"></div></div>
+        <div class="btns"><button class="b" id="opDel">Delete this move and what follows</button></div>
+        <details><summary><b>Start from a ready-made repertoire or paste lines</b></summary>
+          <div style="display:grid;gap:10px;margin-top:10px">
+            <p class="note">Beginner-friendly starters: open, classical positions where the ideas are easy to learn. Loading adds them to what you already have.</p>
+            <div class="btns" id="opStarters"></div>
+            <p class="note">Or paste lines, one per row, like <code>1. e4 e5 2. Nf3 Nc6 3. Bc4</code>. A PGN works too; comments and side variations are skipped.</p>
+            <textarea class="optxt" id="opPaste" spellcheck="false" placeholder="1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5"></textarea>
+            <div class="btns"><button class="b" id="opPasteGo">Add these lines</button></div>
+            <p class="msg" id="opImpMsg" aria-live="polite"></p>
+          </div></details>
+      </div>
+      <div class="opmode" id="opmodeDrill">
+        <div class="kick" id="opDrillKick"></div>
+        <div class="opline" id="opDrillLine"></div>
+        <p class="prompt" id="opDrillPrompt"></p>
+        <div class="fb" id="opDrillFb" aria-live="polite"></div>
+        <div class="btns" id="opDrillBtns"></div>
+        <p class="note">Each move you know comes back after 1, 3, 7, 14, 30 and then 60 days. Miss it and it comes back tomorrow.</p>
+      </div>
+      <div class="opmode" id="opmodeGaps">
+        <p>The gap finder walks through your repertoire and checks which replies players at your rating actually choose. It lists the common ones your lines don't answer yet, most likely first.</p>
+        <label class="fld" style="margin:0"><b>Your rating</b><select id="opRating"><option value="0">Under 1000</option><option value="1000">1000–1200</option><option value="1200">1200–1400</option><option value="1400">1400–1600</option><option value="1600">1600–1800</option><option value="1800">1800–2000</option><option value="2000">2000+</option></select></label>
+        <div class="btns"><button class="b p" id="opGapGo">Find gaps</button></div>
+        <p class="msg" id="opGapMsg" aria-live="polite"></p>
+        <div id="opGapList"></div>
+      </div>
+    </div>
+  </div>
 </section>
 </main>
 <div id="ghost" hidden></div>
@@ -571,11 +632,179 @@ function renderGames(){const L=D.games;$('gList').innerHTML=L.length?'<table cla
   return'<tr><td><a href="'+esc(g.url)+'" target="_blank" rel="noopener">vs '+esc(g.opp)+'</a> <small class="note">'+esc(new Date(g.date).toLocaleDateString())+'</small></td><td>'+esc(g.played)+'</td><td>'+esc(g.kind)+'</td><td>'+(r?'due '+(r.due<=today()?'today':esc(r.due)):'cleared')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="empty">Nothing imported yet.</p>'}
 
 /* ---------- routing ---------- */
-const VIEWS=['puzzles','practice','grow','streak','games'];
+const VIEWS=['puzzles','practice','grow','streak','games','openings'];
 function route(){const v=(location.hash||'#puzzles').slice(1);view=VIEWS.includes(v)?v:'puzzles';
   for(const k of VIEWS)$('v-'+k).hidden=k!==view;document.querySelectorAll('.nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===view));
-  hud();if(view==='puzzles')renderHome();if(view==='grow')renderGrow();if(view==='streak')renderStreak();if(view==='games')renderGames();
+  hud();if(view==='puzzles')renderHome();if(view==='grow')renderGrow();if(view==='streak')renderStreak();if(view==='games')renderGames();if(view==='openings')renderOpenings();
   if(view==='practice'&&!G.kind){if(activeSet())startCycle();else{G.pos=Chess.parse(START);G.orient='w';drawBoard();buttons({home:true})}}}
+
+/* ================= Openings: repertoire builder, drills, gap finder ================= */
+const OPK=p=>Chess.fen(p).split(' ').slice(0,4).join(' ');
+const OP={side:'w',mode:'build',path:[],orient:'w',sel:-1,drag:null,last:null,pop:new Map(),drill:null};
+if(!D.rep)D.rep={w:{},b:{}};if(!D.repSR)D.repSR={w:{},b:{}};if(D.repRating==null)D.repRating=1200;
+const OP_IV=[1,3,7,14,30,60];
+const opRep=()=>D.rep[OP.side];
+function opPos(){let p=Chess.parse(START);for(const u of OP.path)p=Chess.make(p,Chess.byUci(p,u));return p}
+function opKids(p){return(opRep()[OPK(p)]||[]).filter(u=>Chess.byUci(p,u))}
+function opAdd(p,u){const k=OPK(p),R=opRep();const mine=p.turn===OP.side;
+  if(mine){R[k]=[u];D.repSR[OP.side][k]=D.repSR[OP.side][k]||{due:today(),i:-1}}else{R[k]=R[k]||[];if(!R[k].includes(u))R[k].push(u)}save()}
+/* walk every reachable position once: visit(p, line) */
+function opWalk(side,visit){const R=D.rep[side],seen=new Set();const q=[[Chess.parse(START),[]]];
+  while(q.length){const[p,ln]=q.shift();const k=OPK(p);if(seen.has(k))continue;seen.add(k);visit(p,ln,k);
+    for(const u of(R[k]||[])){const m=Chess.byUci(p,u);if(m)q.push([Chess.make(p,m),ln.concat(u)])}}}
+function opMyNodes(side){const out=[];opWalk(side,(p,ln,k)=>{if(p.turn===side&&(D.rep[side][k]||[]).length)out.push({k,ln,u:D.rep[side][k][0]})});return out}
+const opDue=side=>opMyNodes(side).filter(n=>{const s=D.repSR[side][n.k];return!s||s.due<=today()});
+function lineHTML(ln,cur,cls){let p=Chess.parse(START),h='';ln.forEach((u,i)=>{const m=Chess.byUci(p,u);if(p.turn==='w')h+='<span class="n">'+p.full+'.</span>';else if(i===0)h+='<span class="n">'+p.full+'…</span>';
+  h+=cls?'<button data-ply="'+(i+1)+'"'+(cur===i+1?' class="cur"':'')+'>'+esc(Chess.san(p,m))+'</button>':'<span>'+esc(Chess.san(p,m))+'</span>';p=Chess.make(p,m)});return h||'<span class="n">Starting position</span>'}
+
+/* board */
+function opDraw(){const b=$('opBoard'),p=OP.drill?OP.drill.pos:opPos();const legalTo=OP.sel>=0?Chess.legal(p).filter(m=>m.from===OP.sel).map(m=>m.to):[];let h='';
+  for(let vr=0;vr<8;vr++)for(let vf=0;vf<8;vf++){const r=OP.orient==='w'?7-vr:vr,f=OP.orient==='w'?vf:7-vf,i=r*8+f,pc=p.b[i];
+    const cls=['sq',(r+f)%2?'l':'d'];if(OP.last&&(OP.last.from===i||OP.last.to===i))cls.push('last');if(OP.sel===i)cls.push('sel');if(legalTo.includes(i))cls.push(pc?'cap':'dot');
+    if(OP.mark===i)cls.push('bad');if(OP.drag&&OP.drag.lift&&OP.drag.from===i)cls.push('lift');const name=Chess.sqName(i);
+    h+='<button class="'+cls.join(' ')+'" data-i="'+i+'" aria-label="'+name+(pc?' '+(Chess.colorOf(pc)==='w'?'white ':'black ')+({k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'})[pc.toLowerCase()]:'')+'">'+(pc?'<span class="pc">'+pieceSVG(pc)+'</span>':'')
+      +(vr===7?'<span class="co f">'+name[0]+'</span>':'')+(vf===0?'<span class="co r">'+name[1]+'</span>':'')+'</button>'}
+  b.innerHTML=h}
+const opCanMove=()=>OP.mode==='build'||(OP.mode==='drill'&&OP.drill&&OP.drill.wait);
+const opBoardPos=()=>OP.drill&&OP.mode==='drill'?OP.drill.pos:opPos();
+function opTry(from,to){const p=opBoardPos();const ms=Chess.legal(p).filter(m=>m.from===from&&m.to===to);if(!ms.length)return false;const m=ms.find(x=>x.promo==='q')||ms[0];OP.sel=-1;
+  if(OP.mode==='drill')opDrillAnswer(m);else opPlay(Chess.uci(m));return true}
+const opOwn=i=>{const p=opBoardPos();return p.b[i]&&Chess.colorOf(p.b[i])===p.turn};
+$('opBoard').addEventListener('pointerdown',e=>{const t=e.target.closest('.sq');if(!t||!opCanMove()||e.button>0)return;const i=+t.dataset.i;e.preventDefault();
+  if(OP.sel>=0&&OP.sel!==i&&opTry(OP.sel,i))return;
+  if(opOwn(i)){OP.sel=i;OP.drag={from:i,x:e.clientX,y:e.clientY,lift:false,w:t.getBoundingClientRect().width};$('opBoard').setPointerCapture(e.pointerId)}else OP.sel=-1;opDraw()});
+$('opBoard').addEventListener('pointermove',e=>{const d=OP.drag;if(!d)return;const gh=$('ghost');
+  if(!d.lift&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>6){d.lift=true;gh.className='pc';gh.style.width=gh.style.height=(d.w*.94)+'px';gh.innerHTML=pieceSVG(opBoardPos().b[d.from]);gh.hidden=false;opDraw()}
+  if(d.lift){gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px'}});
+$('opBoard').addEventListener('pointerup',e=>{const d=OP.drag;if(!d)return;OP.drag=null;$('ghost').hidden=true;
+  if(d.lift){const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest&&el.closest('#opBoard .sq');if(t&&+t.dataset.i!==d.from&&opCanMove()&&opTry(d.from,+t.dataset.i))return}opDraw()});
+$('opBoard').addEventListener('pointercancel',()=>{OP.drag=null;$('ghost').hidden=true;opDraw()});
+$('opBoard').addEventListener('click',e=>{if(e.detail!==0)return;const t=e.target.closest('.sq');if(!t||!opCanMove())return;const i=+t.dataset.i;
+  if(OP.sel>=0&&OP.sel!==i&&opTry(OP.sel,i))return;OP.sel=opOwn(i)&&OP.sel!==i?i:-1;opDraw();const f=document.querySelector('#opBoard [data-i="'+i+'"]');if(f)f.focus()});
+
+/* build mode */
+function opPlay(u){const p=opPos(),m=Chess.byUci(p,u);if(!m)return;const mine=p.turn===OP.side,had=opKids(p);
+  if(mine&&had.length&&had[0]!==u&&!confirm('Your repertoire already plays '+Chess.san(p,Chess.byUci(p,had[0]))+' here. Switch to '+Chess.san(p,m)+'?')){opDraw();return}
+  opAdd(p,u);OP.path.push(u);OP.last=m;renderOpenings()}
+function opGo(n){OP.path=OP.path.slice(0,n);OP.sel=-1;let p=Chess.parse(START),m=null;for(const u of OP.path){m=Chess.byUci(p,u);p=Chess.make(p,m)}OP.last=m;renderOpenings()}
+const RB=[0,1000,1200,1400,1600,1800,2000,2200,2500];
+function opRatings(){const r=+D.repRating||0,i=Math.max(0,RB.indexOf(r));return RB.slice(i,i+2).join(',')}
+async function opExplore(p){const k=OPK(p)+'|'+opRatings();if(OP.pop.has(k))return OP.pop.get(k);
+  if(!D.li.token){const e=new Error('token');e.token=true;throw e}
+  let r;try{r=await fetch('https://explorer.lichess.ovh/lichess?variant=standard&speeds=blitz,rapid,classical&moves=12&topGames=0&recentGames=0&ratings='+opRatings()+'&fen='+encodeURIComponent(Chess.fen(p)),{headers:Object.assign({Accept:'application/json'},authH())})}
+  catch(e){const er=new Error('net');er.net=true;throw er}
+  if(r.status===401){const e=new Error('token');e.token=true;e.bad=true;throw e}if(r.status===429){const e=new Error('slow');e.slow=true;throw e}if(!r.ok)throw new Error('http '+r.status);
+  const j=await r.json();OP.pop.set(k,j);return j}
+const pct=(a,t)=>t?Math.round(100*a/t):0;
+function wdlBar(w,d,l,t){return '<span class="wdl" aria-hidden="true"><i class="w" style="width:'+pct(w,t)+'%"></i><i class="d" style="width:'+pct(d,t)+'%"></i><i class="l" style="width:'+pct(l,t)+'%"></i></span>'}
+async function opShowPop(p){const el=$('opPop'),note=$('opPopNote'),key=OPK(p);el.innerHTML='';note.textContent='Loading from Lichess…';
+  try{const j=await opExplore(p);if(OPK(opPos())!==key||OP.mode!=='build')return;const tot=j.moves.reduce((a,m)=>a+m.white+m.draws+m.black,0);
+    if(!tot){note.textContent='No games from players at your rating reach this position.';return}
+    note.textContent='Games by players rated '+opRatings().replace(',',' and ')+' on Lichess';
+    const mine=new Set(opKids(p)),me=p.turn;
+    el.innerHTML=j.moves.filter(m=>(m.white+m.draws+m.black)/tot>=.01).slice(0,8).map(m=>{const n=m.white+m.draws+m.black,win=me==='w'?m.white:m.black,loss=me==='w'?m.black:m.white;
+      return '<button class="mv'+(mine.has(m.uci)?' mine':'')+'" data-u="'+esc(m.uci)+'"><b>'+esc(m.san)+'</b><span><small>'+pct(n,tot)+'% of games · '+n.toLocaleString()+' · the side moving wins '+pct(win,n)+'%</small>'+wdlBar(m.white,m.draws,m.black,n)+'</span><span class="tag">'+(mine.has(m.uci)?'In your lines':'Add')+'</span></button>'}).join('')}
+  catch(e){if(OPK(opPos())!==key)return;
+    note.innerHTML=e.token?(e.bad?'Lichess turned down your token. ':'')+'Lichess needs a free personal token for these numbers. <a href="#games">Add one on the My games tab</a> (any scope works).':e.slow?'Lichess asked us to slow down. Try again in a minute.':e.net?esc(BLOCKED):'Lichess sent an unexpected answer. Try again in a moment.'}}
+function renderOpenings(){if(view!=='openings')return;
+  $('opW').setAttribute('aria-pressed',OP.side==='w');$('opB').setAttribute('aria-pressed',OP.side==='b');
+  for(const m of['build','drill','gaps']){$('opm'+m[0].toUpperCase()+m.slice(1)).setAttribute('aria-pressed',OP.mode===m);$('opmode'+m[0].toUpperCase()+m.slice(1)).classList.toggle('on',OP.mode===m)}
+  const nodes=opMyNodes(OP.side),due=opDue(OP.side).length;
+  $('opStats').innerHTML='<span><b>'+nodes.length+'</b>moves you know</span><span><b>'+due+'</b>due to drill</span>';
+  $('opBack').disabled=$('opStart').disabled=OP.mode!=='build'||!OP.path.length;
+  if(OP.mode==='build'){OP.drill=null;const p=opPos(),kids=opKids(p),mine=p.turn===OP.side;
+    $('opFwd').disabled=!kids.length;
+    $('opLine').innerHTML=lineHTML(OP.path,OP.path.length,true);
+    $('opPrompt').innerHTML=Chess.legal(p).length===0?'The game is over in this position.':mine?(kids.length?'Your move here is <b>'+esc(Chess.san(p,Chess.byUci(p,kids[0])))+'</b>. Play a different move to replace it.':'<b>Your move.</b> Play the move you want in your repertoire.'):(kids.length?'<b>Their move.</b> You have an answer ready for the replies below. Play another reply to add it.':'<b>Their move.</b> Play the replies you expect, starting with the popular ones.');
+    $('opMine').innerHTML=kids.map(u=>{const m=Chess.byUci(p,u);return '<button class="mv mine" data-u="'+u+'"><b>'+esc(Chess.san(p,m))+'</b><small>'+(mine?'Your repertoire move':'A reply you have prepared for')+'</small><span class="tag">Go</span></button>'}).join('');
+    $('opPopT').textContent=mine?'What players at your rating play here':'What opponents at your rating reply';
+    $('opDel').hidden=!OP.path.length;opShowPop(p)}
+  else $('opFwd').disabled=true;
+  if(OP.mode==='drill')opDrillRender();
+  if(OP.mode==='gaps'){$('opRating').value=String(D.repRating)}
+  opDraw()}
+$('opmodeBuild').addEventListener('click',e=>{const b=e.target.closest('.mv');if(b)opPlay(b.dataset.u)});
+$('opLine').addEventListener('click',e=>{const b=e.target.closest('button[data-ply]');if(b)opGo(+b.dataset.ply)});
+$('opStart').onclick=()=>opGo(0);$('opBack').onclick=()=>opGo(OP.path.length-1);
+$('opFwd').onclick=()=>{const k=opKids(opPos());if(k.length){OP.path.push(k[0]);opGo(OP.path.length)}};
+$('opFlip').onclick=()=>{OP.orient=OP.orient==='w'?'b':'w';opDraw()};
+const opSide=s=>{OP.side=s;OP.orient=s;OP.path=[];OP.last=null;OP.drill=null;renderOpenings()};
+$('opW').onclick=()=>opSide('w');$('opB').onclick=()=>opSide('b');
+const opMode=m=>{OP.mode=m;OP.sel=-1;if(m!=='build'){OP.drill=null}if(m==='drill')opDrillStart();renderOpenings()};
+$('opmBuild').onclick=()=>{OP.last=null;opMode('build');opGo(OP.path.length)};$('opmDrill').onclick=()=>opMode('drill');$('opmGaps').onclick=()=>opMode('gaps');
+$('opDel').onclick=()=>{if(!OP.path.length)return;const prev=OP.path.slice(0,-1);let p=Chess.parse(START);for(const u of prev)p=Chess.make(p,Chess.byUci(p,u));const k=OPK(p),u=OP.path[OP.path.length-1];
+  if(!confirm('Delete '+Chess.san(p,Chess.byUci(p,u))+' and every move after it from this repertoire?'))return;
+  const R=opRep();R[k]=(R[k]||[]).filter(x=>x!==u);if(!R[k].length){delete R[k];delete D.repSR[OP.side][k]}
+  const live=new Set();opWalk(OP.side,(pp,ln,kk)=>live.add(kk));for(const kk of Object.keys(R))if(!live.has(kk)){delete R[kk];delete D.repSR[OP.side][kk]}save();opGo(prev.length)};
+
+/* import: starters and pasted lines */
+const OP_START=[
+ ['w','White: 1.e4, Italian Game',['1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.c3 Nf6 5.d3','1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.d3 Bc5 5.c3','1.e4 e5 2.Nf3 d6 3.d4 exd4 4.Nxd4','1.e4 e5 2.Nf3 Nf6 3.Nxe5 d6 4.Nf3 Nxe4 5.d4','1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3','1.e4 c5 2.Nf3 Nc6 3.d4 cxd4 4.Nxd4','1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4','1.e4 e6 2.d4 d5 3.Nc3','1.e4 c6 2.d4 d5 3.Nc3','1.e4 d5 2.exd5 Qxd5 3.Nc3','1.e4 Nf6 2.e5 Nd5 3.d4']],
+ ['w','White: 1.d4, London System',['1.d4 d5 2.Bf4 Nf6 3.e3 e6 4.Nf3 c5 5.c3','1.d4 Nf6 2.Bf4 g6 3.Nf3 Bg7 4.e3 O-O 5.Be2','1.d4 Nf6 2.Bf4 e6 3.e3 c5 4.c3','1.d4 d5 2.Bf4 c5 3.e3 Nc6 4.c3','1.d4 e6 2.Bf4 d5 3.e3','1.d4 f5 2.Bf4 Nf6 3.e3']],
+ ['b','Black: 1...e5 against 1.e4',['1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.c3 Nf6','1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Ba4 Nf6 5.O-O Be7','1.e4 e5 2.Nf3 Nc6 3.d4 exd4 4.Nxd4 Nf6','1.e4 e5 2.Nf3 Nc6 3.Nc3 Nf6','1.e4 e5 2.Bc4 Nf6 3.d3 Bc5','1.e4 e5 2.Nc3 Nf6','1.e4 e5 2.d4 exd4 3.Qxd4 Nc6','1.e4 e5 2.f4 d5','1.e4 e5 2.Qh5 Nc6 3.Bc4 g6 4.Qf3 Nf6']],
+ ['b','Black: 1...d5 against 1.d4',['1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Bg5 Be7','1.d4 d5 2.c4 e6 3.Nf3 Nf6','1.d4 d5 2.Nf3 Nf6 3.c4 e6','1.d4 d5 2.Bf4 Nf6 3.e3 e6','1.d4 d5 2.e3 Nf6','1.d4 d5 2.Nc3 Nf6']],
+ ['b','Black: other first moves',['1.c4 e5 2.Nc3 Nf6','1.Nf3 d5 2.g3 Nf6','1.Nf3 d5 2.d4 Nf6','1.f4 d5','1.b3 e5','1.g3 d5']]];
+function opImport(side,lines){let ok=0,bad=0;const R=D.rep[side];
+  for(const raw of lines){const toks=raw.replace(/\{[^}]*\}/g,' ').replace(/\$\d+/g,' ').split(/\s+/).map(t=>t.replace(/^\d+\.+/,'')).filter(t=>t&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t));if(!toks.length)continue;
+    let p=Chess.parse(START),good=true;for(const t of toks){const m=Chess.bySan(p,t);if(!m){good=false;break}const u=Chess.uci(m),k=OPK(p);
+      if(p.turn===side){R[k]=[u];D.repSR[side][k]=D.repSR[side][k]||{due:today(),i:-1}}else{R[k]=R[k]||[];if(!R[k].includes(u))R[k].push(u)}p=Chess.make(p,m)}
+    good?ok++:bad++}save();return[ok,bad]}
+function stripVariations(s){let out='',d=0;for(const c of s){if(c==='(')d++;else if(c===')')d=Math.max(0,d-1);else if(!d)out+=c}return out}
+$('opStarters').innerHTML=OP_START.map((s,i)=>'<button class="b" data-i="'+i+'">'+esc(s[1])+'</button>').join('');
+$('opStarters').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=OP_START[+b.dataset.i];const[ok]=opImport(s[0],s[2]);
+  $('opImpMsg').className='msg ok';$('opImpMsg').textContent='Added '+ok+' lines to your '+(s[0]==='w'?'White':'Black')+' repertoire.';if(OP.side!==s[0])opSide(s[0]);else renderOpenings()};
+$('opPasteGo').onclick=()=>{let t=$('opPaste').value;if(/\[\w+ "/.test(t))t=t.replace(/\[[^\]]*\]/g,'').split(/\n\s*\n/).map(stripVariations).map(x=>x.replace(/\n/g,' ')).join('\n');else t=t.split('\n').map(stripVariations).join('\n');
+  const[ok,bad]=opImport(OP.side,t.split('\n').filter(x=>x.trim()));const m=$('opImpMsg');
+  m.className='msg '+(ok?'ok':'err');m.textContent=ok?'Added '+ok+' line'+(ok>1?'s':'')+' to your '+(OP.side==='w'?'White':'Black')+' repertoire'+(bad?'. '+bad+' had a move Peck could not read and stopped there.':'.'):'Peck could not read those moves. Use standard notation like 1. e4 e5 2. Nf3.';
+  if(ok)$('opPaste').value='';renderOpenings()};
+
+/* drill mode: spaced repetition on your own moves */
+function opDrillStart(){const due=opDue(OP.side).sort((a,b)=>a.ln.length-b.ln.length);OP.drill={queue:due,done:0,right:0,cur:null,pos:Chess.parse(START),wait:false,miss:false,t0:0};opDrillNext()}
+function opDrillNext(){const d=OP.drill;OP.mark=-1;if(!d.queue.length){d.cur=null;d.wait=false;d.pos=Chess.parse(START);OP.last=null;opDrillRender();opDraw();return}
+  d.cur=d.queue.shift();d.miss=false;let p=Chess.parse(START),m=null;for(const u of d.cur.ln){m=Chess.byUci(p,u);p=Chess.make(p,m)}d.pos=p;OP.last=m;OP.orient=OP.side;d.wait=true;d.t0=Date.now();opDrillRender();opDraw()}
+function opDrillAnswer(m){const d=OP.drill;if(!d||!d.wait)return;const u=Chess.uci(m),c=d.cur,s=D.repSR[OP.side][c.k]||(D.repSR[OP.side][c.k]={due:today(),i:-1});
+  if(u===c.u){d.wait=false;OP.last=m;d.pos=Chess.make(d.pos,m);d.done++;
+    if(!d.miss){d.right++;s.i=Math.min(OP_IV.length-1,s.i+1);s.due=addDays(today(),OP_IV[s.i])}
+    logTime(Date.now()-d.t0,!d.miss);$('opDrillFb').className='fb ok';$('opDrillFb').textContent=d.miss?'That\'s the one. It comes back tomorrow so it sticks.':'Correct. Next review in '+OP_IV[s.i]+' day'+(OP_IV[s.i]>1?'s':'')+'.';
+    opDraw();opDrillBtns();setTimeout(()=>{if(OP.drill===d&&!d.wait&&OP.mode==='drill')opDrillNext()},900)}
+  else{const was=d.miss;d.miss=true;s.i=-1;s.due=addDays(today(),1);save();if(!was)d.queue.push(c);OP.mark=m.to;
+    $('opDrillFb').className='fb no';$('opDrillFb').textContent='Not your repertoire move. Try again, or show it.';opDraw();opDrillBtns();setTimeout(()=>{OP.mark=-1;opDraw()},700)}save()}
+function opDrillBtns(){const d=OP.drill,el=$('opDrillBtns');el.innerHTML='';
+  if(d&&d.cur&&d.wait){const b=document.createElement('button');b.className='b';b.textContent='Show me';b.onclick=()=>{const m=Chess.byUci(d.pos,d.cur.u);d.miss=true;
+    const s=D.repSR[OP.side][d.cur.k]||(D.repSR[OP.side][d.cur.k]={});s.i=-1;s.due=addDays(today(),1);save();
+    $('opDrillFb').className='fb no';$('opDrillFb').innerHTML='Your move here is <b>'+esc(Chess.san(d.pos,m))+'</b>. Play it on the board.';OP.sel=m.from;opDraw()};el.appendChild(b)}
+  if(d&&!d.cur){const b=document.createElement('button');b.className='b p';b.textContent='Build more lines';b.onclick=()=>opMode('build');el.appendChild(b)}}
+function opDrillRender(){const d=OP.drill;if(!d)return;const left=d.queue.length+(d.cur&&d.wait?1:0);
+  $('opDrillKick').innerHTML='<span><b>'+d.done+'</b> done</span><span><b>'+left+'</b> to go</span>';
+  if(!d.cur){$('opDrillLine').innerHTML='';const n=opMyNodes(OP.side).length;
+    $('opDrillPrompt').innerHTML=n?(d.done?'<b>All caught up.</b> '+d.right+' of '+d.done+' right the first time. Come back tomorrow for the next reviews.':'<b>Nothing is due right now.</b> Your next reviews come back over the next few days.'):'<b>No lines yet.</b> Build your '+(OP.side==='w'?'White':'Black')+' repertoire first, or load a starter.';
+    $('opDrillFb').textContent='';opDrillBtns();return}
+  $('opDrillLine').innerHTML=lineHTML(d.cur.ln,0,false);
+  $('opDrillPrompt').innerHTML=d.wait?'<b>'+(OP.side==='w'?'White':'Black')+' to move.</b> Play your repertoire move.':'';
+  if(d.wait&&!d.miss)$('opDrillFb').textContent='';opDrillBtns()}
+
+/* gap finder */
+let opGapRun=0;
+$('opRating').onchange=e=>{D.repRating=+e.target.value;save()};
+$('opGapGo').onclick=async()=>{const run=++opGapRun,side=OP.side,msg=$('opGapMsg'),list=$('opGapList');list.innerHTML='';
+  const theirs=[];opWalk(side,(p,ln)=>{if(p.turn!==side&&ln.length<24)theirs.push({p,ln})});
+  if(!theirs.length&&!(D.rep[side][OPK(Chess.parse(START))]||[]).length&&side==='w'){msg.className='msg err';msg.textContent='Pick your first move in Build mode first.';return}
+  if(side==='b'&&!theirs.length)theirs.push({p:Chess.parse(START),ln:[]});
+  /* reach probability: walk with frequencies */
+  const reach=new Map([[OPK(Chess.parse(START)),1]]),gaps=[];if(side==='w'){const s0=Chess.parse(START),f0=(D.rep.w[OPK(s0)]||[])[0];if(f0)reach.set(OPK(Chess.make(s0,Chess.byUci(s0,f0))),1)}let n=0,stopNote='';
+  const sorted=theirs.sort((a,b)=>a.ln.length-b.ln.length).slice(0,40);
+  for(const t of sorted){if(run!==opGapRun)return;n++;msg.className='msg';msg.textContent='Checking position '+n+' of '+sorted.length+'…';
+    let j;try{j=await opExplore(t.p)}catch(e){stopNote=e.token?'Lichess needs a free personal token for this. Add one on the My games tab (any scope works).':e.slow?'Lichess asked us to slow down, so this list stops here. Try again in a minute.':e.net?BLOCKED:'Lichess sent an unexpected answer.';break}
+    const tot=j.moves.reduce((a,m)=>a+m.white+m.draws+m.black,0);if(!tot)continue;const kidsOf=q=>(D.rep[side][OPK(q)]||[]).filter(u=>Chess.byUci(q,u));const have=new Set(kidsOf(t.p)),r=reach.get(OPK(t.p))||0;
+    for(const m of j.moves){const f=(m.white+m.draws+m.black)/tot;const mv=Chess.byUci(t.p,m.uci);if(!mv)continue;const np=Chess.make(t.p,mv);
+      if(have.has(m.uci)){const mine=kidsOf(np);if(mine.length){const q=Chess.make(np,Chess.byUci(np,mine[0]));reach.set(OPK(q),(reach.get(OPK(q))||0)+r*f)}}
+      else if(f>=.05&&(Chess.legal(t.p).length))gaps.push({ln:t.ln.concat(m.uci),san:m.san,f,score:r*f,n:m.white+m.draws+m.black})}
+    await sleep(350)}
+  if(run!==opGapRun)return;gaps.sort((a,b)=>b.score-a.score);
+  msg.className='msg'+(stopNote?' err':' ok');msg.textContent=(stopNote?stopNote+' ':'')+(gaps.length?'Found '+gaps.length+' common repl'+(gaps.length>1?'ies':'y')+' you have no answer for.':stopNote?'':'No common gaps. Every reply played in at least 5% of games has an answer.');
+  list.innerHTML=gaps.slice(0,25).map((g,i)=>'<div class="gap"><div><div class="opline">'+lineHTML(g.ln,0,false)+'</div><small class="note">'+Math.round(g.f*100)+'% of players choose '+esc(g.san)+' here · you face it in about '+Math.max(1,Math.round(g.score*100))+' of every 100 games with this repertoire</small></div><button class="b" data-g="'+i+'">Prepare</button></div>').join('');
+  list.onclick=e=>{const b=e.target.closest('button[data-g]');if(!b)return;const g=gaps[+b.dataset.g];let p=Chess.parse(START);for(const u of g.ln.slice(0,-1))p=Chess.make(p,Chess.byUci(p,u));const R=D.rep[side],k=OPK(p),u=g.ln[g.ln.length-1];R[k]=R[k]||[];if(!R[k].includes(u))R[k].push(u);save();if(OP.side!==side)OP.side=side;OP.orient=side;OP.mode='build';OP.path=g.ln.slice();opGo(g.ln.length)}};
+
 window.addEventListener('hashchange',route);
 setInterval(hud,60000);
 G.pos=Chess.parse(START);drawBoard();route();
