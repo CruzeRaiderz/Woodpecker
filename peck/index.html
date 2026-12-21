@@ -40,8 +40,8 @@ h2{font-size:clamp(26px,3.6vw,38px);margin-bottom:10px}h3{font-size:19px;margin:
 </style>
 <header class="top">
   <a class="brand" href="#puzzles"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 27V12c0-4 3-7 7-7 3 0 5 1.5 6 4l6 2-6 1.5c-.5 1-1.3 1.8-2.3 2.3L19 27z" fill="currentColor"/><path d="M14 5.5c1-2 3.6-3 6-2.2-1.3.3-2.3 1-3 2.2z" fill="var(--red)"/><circle cx="18" cy="9" r="1.2" fill="var(--bg)"/></svg>Peck</a>
-  <nav class="nav" aria-label="Views"><a href="#puzzles" data-v="puzzles">Puzzles</a><a href="#practice" data-v="practice">Practice</a><a href="#grow" data-v="grow">Grow</a><a href="#streak" data-v="streak">Streak</a><a href="#games" data-v="games">My games</a><a href="#openings" data-v="openings">Openings</a></nav>
-  <select class="navsel" id="navSel" aria-label="Go to"><option value="puzzles">Puzzles</option><option value="practice">Practice</option><option value="grow">Grow</option><option value="streak">Streak</option><option value="games">My games</option><option value="openings">Openings</option></select>
+  <nav class="nav" aria-label="Views"><a href="#puzzles" data-v="puzzles">Puzzles</a><a href="#practice" data-v="practice">Practice</a><a href="#board" data-v="board">Board</a><a href="#grow" data-v="grow">Grow</a><a href="#streak" data-v="streak">Streak</a><a href="#games" data-v="games">My games</a><a href="#openings" data-v="openings">Openings</a></nav>
+  <select class="navsel" id="navSel" aria-label="Go to"><option value="puzzles">Puzzles</option><option value="practice">Practice</option><option value="board">Board</option><option value="grow">Grow</option><option value="streak">Streak</option><option value="games">My games</option><option value="openings">Openings</option></select>
   <div class="hud"><span id="hudStreak"></span><span class="hearts" id="hudHearts"></span></div>
 </header>
 <main>
@@ -219,6 +219,35 @@ select,input[type=text],input[type=password]{font:16px "Source Sans 3",sans-seri
   </div>
   <h3>Recently added from your games</h3><div id="gList"></div>
 </section>
+<!-- ============ BOARD (free play) ============ -->
+<style>
+.fbmoves{display:grid;grid-template-columns:2.6em 1fr 1fr;gap:2px 6px;max-height:260px;overflow:auto;font:600 15px/1.5 "Source Sans 3",sans-serif;border:1px solid var(--line);border-radius:10px;padding:8px}
+.fbmoves .n{color:var(--mut);font-weight:400;text-align:right}.fbmoves button{border:0;background:none;text-align:left;padding:1px 6px;border-radius:6px;cursor:pointer;color:var(--ink);font:inherit}
+.fbmoves button:hover{background:var(--line)}.fbmoves button.cur{background:var(--ink);color:var(--bg)}
+.fbpromo{display:flex;gap:8px;align-items:center}.fbpromo button{width:56px;height:56px;padding:4px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer}
+</style>
+<section id="v-board" class="band" hidden>
+  <div class="trainer">
+    <div class="bw"><div id="fbBoard" class="board" aria-label="Free board"></div>
+      <div class="btns" style="margin-top:10px"><button class="b" id="fbFirst" aria-label="Go to the start">⏮</button><button class="b" id="fbPrev" aria-label="Undo, back one move">◀ Undo</button><button class="b" id="fbNext" aria-label="Redo, forward one move">Redo ▶</button><button class="b" id="fbLast" aria-label="Go to the latest move">⏭</button><button class="b" id="fbFlip">Flip</button></div>
+    </div>
+    <div class="pan">
+      <p class="prompt" id="fbStatus"></p>
+      <div class="fbpromo" id="fbPromo" hidden></div>
+      <div class="fbmoves" id="fbMoves" aria-label="Moves"></div>
+      <div class="btns"><button class="b" id="fbNew">New game</button><button class="b" id="fbCopy">Copy moves (PGN)</button><button class="b" id="fbFen">Copy position (FEN)</button><a class="b" id="fbLi" target="_blank" rel="noopener">Analyse on Lichess</a></div>
+      <p class="msg" id="fbMsg" aria-live="polite"></p>
+      <details><summary><b>Set up a position or load a game</b></summary>
+        <div style="display:grid;gap:10px;margin-top:10px">
+          <p class="note">Paste a FEN to set up a position, or a game's moves (PGN), like <code>1. e4 e5 2. Nf3 Nc6</code>.</p>
+          <textarea class="optxt" id="fbIn" spellcheck="false" placeholder="FEN or moves"></textarea>
+          <div class="btns"><button class="b" id="fbLoad">Load</button></div>
+        </div></details>
+      <p class="note">Move the pieces for both sides. Drag them or tap a piece and then a square. Only legal moves are allowed. If you go back and play a different move, the moves after it are replaced.</p>
+    </div>
+  </div>
+</section>
+
 <!-- ============ OPENINGS ============ -->
 <style>
 .opbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
@@ -706,10 +735,10 @@ function renderGames(){const L=D.games;$('gList').innerHTML=L.length?'<table cla
   return'<tr><td><a href="'+esc(g.url)+'" target="_blank" rel="noopener">vs '+esc(g.opp)+'</a> <small class="note">'+esc(new Date(g.date).toLocaleDateString())+'</small></td><td>'+esc(g.played)+'</td><td>'+esc(g.kind)+'</td><td>'+(r?'due '+(r.due<=today()?'today':esc(r.due)):'cleared')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="empty">Nothing imported yet.</p>'}
 
 /* ---------- routing ---------- */
-const VIEWS=['puzzles','practice','grow','streak','games','openings'];
+const VIEWS=['puzzles','practice','board','grow','streak','games','openings'];
 function route(){const v=(location.hash||'#puzzles').slice(1);view=VIEWS.includes(v)?v:'puzzles';
   for(const k of VIEWS)$('v-'+k).hidden=k!==view;$('navSel').value=view;document.querySelectorAll('.nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===view));
-  hud();if(view==='puzzles')renderHome();if(view==='grow')renderGrow();if(view==='streak')renderStreak();if(view==='games')renderGames();if(view==='openings')renderOpenings();
+  hud();if(view==='puzzles')renderHome();if(view==='grow')renderGrow();if(view==='streak')renderStreak();if(view==='games')renderGames();if(view==='openings')renderOpenings();if(view==='board')fbRender();
   if(view==='practice'&&!G.kind){if(activeSet())startCycle();else{G.pos=Chess.parse(START);G.orient='w';drawBoard();buttons({home:true})}}}
 
 /* ================= Openings: repertoire builder, drills, gap finder ================= */
@@ -878,6 +907,68 @@ $('opGapGo').onclick=async()=>{const run=++opGapRun,side=OP.side,msg=$('opGapMsg
   msg.className='msg'+(stopNote?' err':' ok');msg.textContent=(stopNote?stopNote+' ':'')+(gaps.length?'Found '+gaps.length+' common repl'+(gaps.length>1?'ies':'y')+' you have no answer for.':stopNote?'':'No common gaps. Every reply played in at least 5% of games has an answer.');
   list.innerHTML=gaps.slice(0,25).map((g,i)=>'<div class="gap"><div><div class="opline">'+lineHTML(g.ln,0,false)+'</div><small class="note">'+Math.round(g.f*100)+'% of players choose '+esc(g.san)+' here · you face it in about '+Math.max(1,Math.round(g.score*100))+' of every 100 games with this repertoire</small></div><button class="b" data-g="'+i+'">Prepare</button></div>').join('');
   list.onclick=e=>{const b=e.target.closest('button[data-g]');if(!b)return;const g=gaps[+b.dataset.g];let p=Chess.parse(START);for(const u of g.ln.slice(0,-1))p=Chess.make(p,Chess.byUci(p,u));const R=D.rep[side],k=OPK(p),u=g.ln[g.ln.length-1];R[k]=R[k]||[];if(!R[k].includes(u))R[k].push(u);save();if(OP.side!==side)OP.side=side;OP.orient=side;OP.mode='build';OP.path=g.ln.slice();opGo(g.ln.length)}};
+
+/* ================= Board: free play for both sides ================= */
+if(!D.board)D.board={start:START,moves:[],at:0};
+const FBD={sel:-1,drag:null,orient:'w',promo:null};
+function fbPos(n){let p=Chess.parse(D.board.start);const ms=D.board.moves.slice(0,n==null?D.board.at:n);let last=null;for(const u of ms){last=Chess.byUci(p,u);if(!last)break;p=Chess.make(p,last)}return{p,last}}
+function fbDraw(){const{p,last}=fbPos(),b=$('fbBoard');const legalTo=FBD.sel>=0?Chess.legal(p).filter(m=>m.from===FBD.sel).map(m=>m.to):[];
+  const chk=Chess.inCheck(p)?p.b.indexOf(p.turn==='w'?'K':'k'):-1;let h='';
+  for(let vr=0;vr<8;vr++)for(let vf=0;vf<8;vf++){const r=FBD.orient==='w'?7-vr:vr,f=FBD.orient==='w'?vf:7-vf,i=r*8+f,pc=p.b[i];
+    const cls=['sq',(r+f)%2?'l':'d'];if(last&&(last.from===i||last.to===i))cls.push('last');if(FBD.sel===i)cls.push('sel');if(legalTo.includes(i))cls.push(pc?'cap':'dot');if(i===chk)cls.push('chk');
+    if(FBD.drag&&FBD.drag.lift&&FBD.drag.from===i)cls.push('lift');const name=Chess.sqName(i);
+    h+='<button class="'+cls.join(' ')+'" data-i="'+i+'" aria-label="'+name+(pc?' '+(Chess.colorOf(pc)==='w'?'white ':'black ')+({k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'})[pc.toLowerCase()]:'')+'">'+(pc?'<span class="pc">'+pieceSVG(pc)+'</span>':'')
+      +(vr===7?'<span class="co f">'+name[0]+'</span>':'')+(vf===0?'<span class="co r">'+name[1]+'</span>':'')+'</button>'}
+  b.innerHTML=h}
+function fbRender(){if(view!=='board')return;const{p}=fbPos(),L=Chess.legal(p),side=p.turn==='w'?'White':'Black';
+  $('fbStatus').innerHTML=L.length?('<b>'+side+' to move.</b>'+(Chess.inCheck(p)?' '+side+' is in check.':'')):Chess.inCheck(p)?'<b>Checkmate.</b> '+(p.turn==='w'?'Black':'White')+' wins.':'<b>Stalemate.</b> The game is a draw.';
+  let q=Chess.parse(D.board.start),h='';D.board.moves.forEach((u,i)=>{const m=Chess.byUci(q,u);if(!m)return;
+    if(q.turn==='w'||i===0)h+='<span class="n">'+q.full+(q.turn==='w'?'.':'…')+'</span>'+(q.turn==='b'?'<span></span>':'');
+    h+='<button data-ply="'+(i+1)+'"'+(D.board.at===i+1?' class="cur"':'')+'>'+esc(Chess.san(q,m))+'</button>';q=Chess.make(q,m)});
+  $('fbMoves').innerHTML=h||'<span class="n" style="grid-column:1/-1;text-align:left">No moves yet. Make the first move on the board.</span>';
+  const cur=$('fbMoves').querySelector('.cur');if(cur)cur.scrollIntoView({block:'nearest'});
+  $('fbPrev').disabled=$('fbFirst').disabled=D.board.at===0;$('fbNext').disabled=$('fbLast').disabled=D.board.at>=D.board.moves.length;
+  $('fbLi').href='https://lichess.org/analysis/'+Chess.fen(p).replace(/ /g,'_');fbDraw()}
+function fbGo(n){D.board.at=Math.max(0,Math.min(D.board.moves.length,n));FBD.sel=-1;FBD.promo=null;$('fbPromo').hidden=true;save();fbRender()}
+function fbPlay(m){const u=Chess.uci(m);D.board.moves=D.board.moves.slice(0,D.board.at);D.board.moves.push(u);fbGo(D.board.at+1)}
+function fbTry(from,to){const{p}=fbPos();const ms=Chess.legal(p).filter(m=>m.from===from&&m.to===to);if(!ms.length)return false;FBD.sel=-1;
+  if(ms.length>1&&ms[0].promo){FBD.promo=ms;const w=p.turn==='w';$('fbPromo').innerHTML='<b>Promote to</b>'+['q','r','b','n'].map(k=>'<button data-k="'+k+'" aria-label="'+({q:'queen',r:'rook',b:'bishop',n:'knight'})[k]+'">'+pieceSVG(w?k.toUpperCase():k)+'</button>').join('');$('fbPromo').hidden=false;fbDraw();return true}
+  fbPlay(ms[0]);return true}
+$('fbPromo').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b||!FBD.promo)return;const m=FBD.promo.find(x=>x.promo===b.dataset.k);FBD.promo=null;$('fbPromo').hidden=true;if(m)fbPlay(m)};
+const fbOwn=i=>{const{p}=fbPos();return p.b[i]&&Chess.colorOf(p.b[i])===p.turn};
+$('fbBoard').addEventListener('pointerdown',e=>{const t=e.target.closest('.sq');if(!t||e.button>0||FBD.promo)return;const i=+t.dataset.i;e.preventDefault();
+  if(FBD.sel>=0&&FBD.sel!==i&&fbTry(FBD.sel,i))return;
+  if(fbOwn(i)){FBD.sel=i;FBD.drag={from:i,x:e.clientX,y:e.clientY,lift:false,w:t.getBoundingClientRect().width};$('fbBoard').setPointerCapture(e.pointerId)}else FBD.sel=-1;fbDraw()});
+$('fbBoard').addEventListener('pointermove',e=>{const d=FBD.drag;if(!d)return;const gh=$('ghost');
+  if(!d.lift&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>6){d.lift=true;gh.className='pc';gh.style.width=gh.style.height=(d.w*.94)+'px';gh.innerHTML=pieceSVG(fbPos().p.b[d.from]);gh.hidden=false;fbDraw()}
+  if(d.lift){gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px'}});
+$('fbBoard').addEventListener('pointerup',e=>{const d=FBD.drag;if(!d)return;FBD.drag=null;$('ghost').hidden=true;
+  if(d.lift){const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest&&el.closest('#fbBoard .sq');if(t&&+t.dataset.i!==d.from&&fbTry(d.from,+t.dataset.i))return}fbDraw()});
+$('fbBoard').addEventListener('pointercancel',()=>{FBD.drag=null;$('ghost').hidden=true;fbDraw()});
+$('fbBoard').addEventListener('click',e=>{if(e.detail!==0)return;const t=e.target.closest('.sq');if(!t||FBD.promo)return;const i=+t.dataset.i;
+  if(FBD.sel>=0&&FBD.sel!==i&&fbTry(FBD.sel,i))return;FBD.sel=fbOwn(i)&&FBD.sel!==i?i:-1;fbDraw();const f=document.querySelector('#fbBoard [data-i="'+i+'"]');if(f)f.focus()});
+$('fbMoves').onclick=e=>{const b=e.target.closest('button[data-ply]');if(b)fbGo(+b.dataset.ply)};
+$('fbFirst').onclick=()=>fbGo(0);$('fbPrev').onclick=()=>fbGo(D.board.at-1);$('fbNext').onclick=()=>fbGo(D.board.at+1);$('fbLast').onclick=()=>fbGo(D.board.moves.length);
+$('fbFlip').onclick=()=>{FBD.orient=FBD.orient==='w'?'b':'w';fbDraw()};
+document.addEventListener('keydown',e=>{if(view!=='board'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft'){fbGo(D.board.at-1);e.preventDefault()}else if(e.key==='ArrowRight'){fbGo(D.board.at+1);e.preventDefault()}});
+const fbm=(t,c)=>{$('fbMsg').className='msg'+(c?' '+c:'');$('fbMsg').textContent=t};
+$('fbNew').onclick=()=>{if(D.board.moves.length&&!confirm('Start a new game? The moves on the board will be cleared.'))return;D.board={start:START,moves:[],at:0};FBD.orient='w';fbm('');fbGo(0)};
+function fbPGN(){let q=Chess.parse(D.board.start),s='';D.board.moves.forEach((u,i)=>{const m=Chess.byUci(q,u);if(!m)return;if(q.turn==='w')s+=q.full+'. ';else if(i===0)s+=q.full+'... ';s+=Chess.san(q,m)+' ';q=Chess.make(q,m)});
+  return(D.board.start!==START?'[SetUp "1"]\n[FEN "'+D.board.start+'"]\n\n':'')+s.trim()}
+async function fbClip(t,ok){try{await navigator.clipboard.writeText(t);fbm(ok,'ok')}catch(e){$('fbIn').value=t;$('fbIn').closest('details').open=true;$('fbIn').select();fbm('Copying is blocked here, so the text is in the box below. Copy it from there.')}}
+$('fbCopy').onclick=()=>D.board.moves.length?fbClip(fbPGN(),'Moves copied.'):fbm('There are no moves to copy yet.','err');
+$('fbFen').onclick=()=>fbClip(Chess.fen(fbPos().p),'Position copied.');
+$('fbLoad').onclick=()=>{let t=$('fbIn').value.trim();if(!t)return;
+  if(/^([pnbrqkPNBRQK1-8]+\/){7}[pnbrqkPNBRQK1-8]+(\s|$)/.test(t)){const f=t.split(/\s+/).length<2?t+' w - - 0 1':t;let p;try{p=Chess.parse(f)}catch(e){p=null}
+    if(!p||p.b.filter(x=>x==='K').length!==1||p.b.filter(x=>x==='k').length!==1){fbm('That position is not valid. Each side needs exactly one king.','err');return}
+    D.board={start:Chess.fen(p),moves:[],at:0};FBD.orient=p.turn;fbm('Position set up.','ok');fbGo(0);return}
+  const fm=t.match(/\[FEN "([^"]+)"\]/);const start=fm?fm[1]:START;
+  const body=stripVariations(t.replace(/\[[^\]]*\]/g,' ').replace(/\{[^}]*\}/g,' ').replace(/;[^\n]*/g,' ')).replace(/\$\d+/g,' ');
+  const toks=body.split(/\s+/).map(x=>x.replace(/^\d+\.+/,'')).filter(x=>x&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(x));
+  let p;try{p=Chess.parse(start)}catch(e){fbm('The FEN in that game is not valid.','err');return}const ms=[];
+  for(const x of toks){const m=Chess.bySan(p,x);if(!m)break;ms.push(Chess.uci(m));p=Chess.make(p,m)}
+  if(!ms.length){fbm('Peck could not read those moves. Use standard notation like 1. e4 e5 2. Nf3, or paste a FEN.','err');return}
+  D.board={start,moves:ms,at:ms.length};FBD.orient='w';fbm('Loaded '+ms.length+' moves'+(ms.length<toks.length?'. Peck stopped at move '+(ms.length+1)+', which it could not read.':'.'),ms.length<toks.length?'err':'ok');fbGo(ms.length)};
 
 window.addEventListener('hashchange',route);
 $('navSel').onchange=e=>{location.hash='#'+e.target.value};
