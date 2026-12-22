@@ -261,6 +261,11 @@ select,input[type=text],input[type=password]{font:16px "Source Sans 3",sans-seri
 .mv .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--line);white-space:nowrap}.mv.mine .tag{background:var(--ok);color:#fff}
 .wdl{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:4px;background:var(--line)}.wdl i{display:block}.wdl .w{background:#f4f4f4;border:1px solid #bbb}.wdl .d{background:#9a9a9a}.wdl .l{background:#333}
 .gap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lncard{display:grid;gap:4px;padding:14px 16px;border-radius:12px;background:var(--pan);border:1px solid var(--line);min-height:112px;align-content:start}.lncard p{margin:0}.lncard b{font-size:18px}
+.lnrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}.lnrow:hover{border-color:var(--mut)}.lnrow b{display:block;font-size:16px}.lnrow small{color:var(--mut);font-size:14px}.lnrow .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--line);white-space:nowrap}.lnrow .tag.done{background:var(--ok);color:var(--bg)}
+.lnphone{display:none}
+#v-openings .trainer{scroll-margin-top:66px}
+@media(max-width:900px){#v-openings[data-ln=pick] .bw,#v-openings[data-ln=line] .bw .btns{display:none}#v-openings[data-ln=line] .trainer{gap:10px}#lnBtns{order:-1}.lnphone{display:inline-flex}#lnBtns .b{padding:10px 13px}}
 .opmode{display:none}.opmode.on{display:grid;gap:14px}
 textarea.optxt{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 </style>
@@ -268,13 +273,28 @@ textarea.optxt{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;
   <div class="opbar">
     <div class="optabs" role="group" aria-label="Repertoire"><button class="b" id="opW" aria-pressed="true">My White</button><button class="b" id="opB" aria-pressed="false">My Black</button></div>
     <div class="opstats" id="opStats"></div>
-    <div class="optabs" role="group" aria-label="Mode"><button class="b" id="opmBuild" aria-pressed="true">Build</button><button class="b" id="opmDrill" aria-pressed="false">Drill</button><button class="b" id="opmGaps" aria-pressed="false">Gaps</button></div>
+    <div class="optabs" role="group" aria-label="Mode"><button class="b" id="opmLearn" aria-pressed="false">Learn</button><button class="b" id="opmBuild" aria-pressed="true">Build</button><button class="b" id="opmDrill" aria-pressed="false">Drill</button><button class="b" id="opmGaps" aria-pressed="false">Gaps</button></div>
   </div>
   <div class="trainer">
     <div class="bw"><div id="opBoard" class="board" aria-label="Opening board"></div>
       <div class="btns" style="margin-top:10px"><button class="b" id="opStart" aria-label="Back to the start">⏮ Start</button><button class="b" id="opBack" aria-label="Back one move">◀ Back</button><button class="b" id="opFwd" aria-label="Forward along your line">Forward ▶</button><button class="b" id="opFlip">Flip</button></div>
     </div>
     <div class="pan">
+      <div class="opmode" id="opmodeLearn">
+        <div id="lnPick" style="display:grid;gap:12px">
+          <div class="optabs" id="lnCourses" role="group" aria-label="Opening"></div>
+          <p id="lnAbout" style="margin:0"></p>
+          <div class="mvlist" id="lnLines"></div>
+          <div class="btns"><button class="b" id="lnAdd">Add these lines to my White repertoire</button></div>
+          <p class="msg" id="lnMsg" aria-live="polite" style="margin:0"></p>
+        </div>
+        <div id="lnView" hidden style="display:grid;gap:12px">
+          <div><b id="lnName" style="font-size:19px"></b><br><small class="note" id="lnSub"></small></div>
+          <div class="lncard" id="lnCard" aria-live="polite"></div>
+          <div class="btns" id="lnBtns"></div>
+          <div class="opline" id="lnMoves" aria-label="Moves so far"></div>
+        </div>
+      </div>
       <div class="opmode on" id="opmodeBuild">
         <div class="opline" id="opLine" aria-label="Moves so far"></div>
         <p class="prompt" id="opPrompt"></p>
@@ -743,7 +763,8 @@ function route(){const v=(location.hash||'#puzzles').slice(1);view=VIEWS.include
 
 /* ================= Openings: repertoire builder, drills, gap finder ================= */
 const OPK=p=>Chess.fen(p).split(' ').slice(0,4).join(' ');
-const OP={side:'w',mode:'build',path:[],orient:'w',sel:-1,drag:null,last:null,pop:new Map(),drill:null};
+const OP={side:'w',mode:'build',path:[],orient:'w',sel:-1,drag:null,last:null,pop:new Map(),drill:null,learn:null,lnC:0};
+if(!D.learnt)D.learnt={};
 if(!D.rep)D.rep={w:{},b:{}};if(!D.repSR)D.repSR={w:{},b:{}};if(D.repRating==null)D.repRating=1200;
 const OP_IV=[1,3,7,14,30,60];
 const opRep=()=>D.rep[OP.side];
@@ -761,17 +782,17 @@ function lineHTML(ln,cur,cls){let p=Chess.parse(START),h='';ln.forEach((u,i)=>{c
   h+=cls?'<button data-ply="'+(i+1)+'"'+(cur===i+1?' class="cur"':'')+'>'+esc(Chess.san(p,m))+'</button>':'<span>'+esc(Chess.san(p,m))+'</span>';p=Chess.make(p,m)});return h||'<span class="n">Starting position</span>'}
 
 /* board */
-function opDraw(){const b=$('opBoard'),p=OP.drill?OP.drill.pos:opPos();const legalTo=OP.sel>=0?Chess.legal(p).filter(m=>m.from===OP.sel).map(m=>m.to):[];let h='';
+function opDraw(){const b=$('opBoard'),p=opBoardPos();const legalTo=OP.sel>=0?Chess.legal(p).filter(m=>m.from===OP.sel).map(m=>m.to):[];let h='';
   for(let vr=0;vr<8;vr++)for(let vf=0;vf<8;vf++){const r=OP.orient==='w'?7-vr:vr,f=OP.orient==='w'?vf:7-vf,i=r*8+f,pc=p.b[i];
     const cls=['sq',(r+f)%2?'l':'d'];if(OP.last&&(OP.last.from===i||OP.last.to===i))cls.push('last');if(OP.sel===i)cls.push('sel');if(legalTo.includes(i))cls.push(pc?'cap':'dot');
     if(OP.mark===i)cls.push('bad');if(OP.drag&&OP.drag.lift&&OP.drag.from===i)cls.push('lift');const name=Chess.sqName(i);
     h+='<button class="'+cls.join(' ')+'" data-i="'+i+'" aria-label="'+name+(pc?' '+(Chess.colorOf(pc)==='w'?'white ':'black ')+({k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'})[pc.toLowerCase()]:'')+'">'+(pc?'<span class="pc">'+pieceSVG(pc)+'</span>':'')
       +(vr===7?'<span class="co f">'+name[0]+'</span>':'')+(vf===0?'<span class="co r">'+name[1]+'</span>':'')+'</button>'}
   b.innerHTML=h}
-const opCanMove=()=>OP.mode==='build'||(OP.mode==='drill'&&OP.drill&&OP.drill.wait);
-const opBoardPos=()=>OP.drill&&OP.mode==='drill'?OP.drill.pos:opPos();
+const opCanMove=()=>OP.mode==='build'||(OP.mode==='learn'&&!!OP.learn&&OP.learn.wait)||(OP.mode==='drill'&&OP.drill&&OP.drill.wait);
+const opBoardPos=()=>OP.mode==='learn'?lnPos():OP.drill&&OP.mode==='drill'?OP.drill.pos:opPos();
 function opTry(from,to){const p=opBoardPos();const ms=Chess.legal(p).filter(m=>m.from===from&&m.to===to);if(!ms.length)return false;const m=ms.find(x=>x.promo==='q')||ms[0];OP.sel=-1;
-  if(OP.mode==='drill')opDrillAnswer(m);else opPlay(Chess.uci(m));return true}
+  if(OP.mode==='drill')opDrillAnswer(m);else if(OP.mode==='learn')lnAnswer(m);else opPlay(Chess.uci(m));return true}
 const opOwn=i=>{const p=opBoardPos();return p.b[i]&&Chess.colorOf(p.b[i])===p.turn};
 $('opBoard').addEventListener('pointerdown',e=>{const t=e.target.closest('.sq');if(!t||!opCanMove()||e.button>0)return;const i=+t.dataset.i;e.preventDefault();
   if(OP.sel>=0&&OP.sel!==i&&opTry(OP.sel,i))return;
@@ -811,7 +832,7 @@ async function opShowPop(p){const el=$('opPop'),note=$('opPopNote'),key=OPK(p);e
     note.innerHTML=e.token?(e.bad?'Lichess turned down your token. ':'')+'Lichess needs a free personal token for these numbers. <a href="#games">Add one on the My games tab</a> (any scope works).':e.slow?'Lichess asked us to slow down. Try again in a minute.':e.net?esc(BLOCKED):'Lichess sent an unexpected answer. Try again in a moment.'}}
 function renderOpenings(){if(view!=='openings')return;
   $('opW').setAttribute('aria-pressed',OP.side==='w');$('opB').setAttribute('aria-pressed',OP.side==='b');
-  for(const m of['build','drill','gaps']){$('opm'+m[0].toUpperCase()+m.slice(1)).setAttribute('aria-pressed',OP.mode===m);$('opmode'+m[0].toUpperCase()+m.slice(1)).classList.toggle('on',OP.mode===m)}
+  for(const m of['learn','build','drill','gaps']){$('opm'+m[0].toUpperCase()+m.slice(1)).setAttribute('aria-pressed',OP.mode===m);$('opmode'+m[0].toUpperCase()+m.slice(1)).classList.toggle('on',OP.mode===m)}
   const nodes=opMyNodes(OP.side),due=opDue(OP.side).length;
   $('opStats').innerHTML='<span><b>'+nodes.length+'</b>moves you know</span><span><b>'+due+'</b>due to drill</span>';
   $('opBack').disabled=$('opStart').disabled=OP.mode!=='build'||!OP.path.length;
@@ -823,18 +844,20 @@ function renderOpenings(){if(view!=='openings')return;
     $('opPopT').textContent=mine?'What players at your rating play here':'What opponents at your rating reply';
     $('opDel').hidden=!OP.path.length;opShowPop(p)}
   else $('opFwd').disabled=true;
+  $('v-openings').dataset.ln=OP.mode!=='learn'?'':OP.learn?'line':'pick';
+  if(OP.mode==='learn')lnRender();
   if(OP.mode==='drill')opDrillRender();
   if(OP.mode==='gaps'){$('opRating').value=String(D.repRating)}
   opDraw()}
 $('opmodeBuild').addEventListener('click',e=>{const b=e.target.closest('.mv');if(b)opPlay(b.dataset.u)});
 $('opLine').addEventListener('click',e=>{const b=e.target.closest('button[data-ply]');if(b)opGo(+b.dataset.ply)});
-$('opStart').onclick=()=>opGo(0);$('opBack').onclick=()=>opGo(OP.path.length-1);
-$('opFwd').onclick=()=>{const k=opKids(opPos());if(k.length){OP.path.push(k[0]);opGo(OP.path.length)}};
+$('opStart').onclick=()=>OP.mode==='learn'?lnGo(0):opGo(0);$('opBack').onclick=()=>OP.mode==='learn'?lnGo(OP.learn.at-1):opGo(OP.path.length-1);
+$('opFwd').onclick=()=>{if(OP.mode==='learn'){lnGo(OP.learn.at+1);return}const k=opKids(opPos());if(k.length){OP.path.push(k[0]);opGo(OP.path.length)}};
 $('opFlip').onclick=()=>{OP.orient=OP.orient==='w'?'b':'w';opDraw()};
-const opSide=s=>{OP.side=s;OP.orient=s;OP.path=[];OP.last=null;OP.drill=null;renderOpenings()};
+const opSide=s=>{OP.side=s;OP.orient=s;OP.path=[];OP.last=null;OP.drill=null;OP.learn=null;if(s==='b'&&OP.mode==='learn')OP.mode='build';renderOpenings()};
 $('opW').onclick=()=>opSide('w');$('opB').onclick=()=>opSide('b');
-const opMode=m=>{OP.mode=m;OP.sel=-1;if(m!=='build'){OP.drill=null}if(m==='drill')opDrillStart();renderOpenings()};
-$('opmBuild').onclick=()=>{OP.last=null;opMode('build');opGo(OP.path.length)};$('opmDrill').onclick=()=>opMode('drill');$('opmGaps').onclick=()=>opMode('gaps');
+const opMode=m=>{OP.mode=m;OP.sel=-1;OP.mark=-1;if(m==='learn'){OP.side=OP.orient='w';OP.learn=null;OP.last=null}if(m!=='build'){OP.drill=null}if(m==='drill')opDrillStart();renderOpenings()};
+$('opmBuild').onclick=()=>{OP.last=null;opMode('build');opGo(OP.path.length)};$('opmLearn').onclick=()=>opMode('learn');$('opmDrill').onclick=()=>opMode('drill');$('opmGaps').onclick=()=>opMode('gaps');
 $('opDel').onclick=()=>{if(!OP.path.length)return;const prev=OP.path.slice(0,-1);let p=Chess.parse(START);for(const u of prev)p=Chess.make(p,Chess.byUci(p,u));const k=OPK(p),u=OP.path[OP.path.length-1];
   if(!confirm('Delete '+Chess.san(p,Chess.byUci(p,u))+' and every move after it from this repertoire?'))return;
   const R=opRep();R[k]=(R[k]||[]).filter(x=>x!==u);if(!R[k].length){delete R[k];delete D.repSR[OP.side][k]}
@@ -860,6 +883,401 @@ $('opPasteGo').onclick=()=>{let t=$('opPaste').value;if(/\[\w+ "/.test(t))t=t.re
   const[ok,bad]=opImport(OP.side,t.split('\n').filter(x=>x.trim()));const m=$('opImpMsg');
   m.className='msg '+(ok?'ok':'err');m.textContent=ok?'Added '+ok+' line'+(ok>1?'s':'')+' to your '+(OP.side==='w'?'White':'Black')+' repertoire'+(bad?'. '+bad+' had a move Peck could not read and stopped there.':'.'):'Peck could not read those moves. Use standard notation like 1. e4 e5 2. Nf3.';
   if(ok)$('opPaste').value='';renderOpenings()};
+
+/* ================= Learn: guided opening lines ================= */
+/* Learn mode: each move is 'SAN|the idea behind it'. A move without an idea reuses the one given earlier for the same position in that course. */
+const OP_COURSE=[
+{id:'london',name:'London System',about:'The same calm setup against almost anything: bishop to f4, a pawn triangle on c3, d4 and e3, then Ne5 and an attack on the king.',lines:[
+ {n:'The main setup',s:'Black plays ...d5, ...e6 and ...Bd6',v:1,m:[
+  'd4|Take space in the centre and open the way for your c1 bishop.',
+  'd5|Black stops you from playing e4 for free.',
+  'Bf4|The London move. The bishop comes out before e3, so it never gets locked in behind your own pawns.',
+  'Nf6|Black develops and keeps an eye on e4.',
+  'e3|Support d4 and let the other bishop out.',
+  'e6|Solid, but Black\'s c8 bishop is now stuck behind its own pawn. That is one reason the London is comfortable.',
+  'Nd2|This knight first. It keeps c3 free for the pawn and is ready to support e4.',
+  'Bd6|Black offers to trade your best bishop.',
+  'Bg3|Step back and let Black decide. If they take, you recapture with the h-pawn and your rook gets an open file.',
+  'O-O|Black gets the king safe, but now you know where to aim.',
+  'Bd3|Point the bishop at h7, the softest spot near Black\'s king.',
+  'c5|Black\'s main plan: hit your d4 pawn from the side.',
+  'c3|Finish the triangle c3, d4, e3. The bishop also gets a retreat square on c2 if Black plays ...c4.',
+  'Nc6|More pressure on d4.',
+  'Ngf3|Both knights are out and d4 is well guarded.',
+  'Qe7|Black prepares ...e5, which would free the whole position and threaten to fork your bishop and knight with ...e4.',
+  'Ne5|Stop ...e5 by sitting on the square. Do this before you castle.',
+  'Rd8|Black makes a useful waiting move.',
+  'f4|Lock the knight in place. The queen can now join through f3 or h5.'],
+  p:'Remember the order: Bf4, e3, Nd2, Bd3, c3, Ngf3. When Black gets ready for ...e5, play Ne5 first.'},
+ {n:'The bishop sacrifice on h7',s:'What happens if Black trades too much',v:1,m:['d4','d5','Bf4','Nf6','e3','e6','Nd2','Bd6','Bg3','O-O','Bd3','c5','c3','Nc6','Ngf3','Qe7','Ne5',
+  'Nd7|Black challenges your knight, but the defender of h7 has left.',
+  'Nxd7|Start clearing the pieces that could help Black\'s king.',
+  'Bxd7|Black takes back.',
+  'Bxd6|Trade the bishops too.',
+  'Qxd6|Black takes back.',
+  'dxc5|Pull the queen to c5. You will see why in a moment.',
+  'Qxc5|Black wins the pawn back.',
+  'Bxh7+|Now the sacrifice. Nothing guards the king.',
+  'Kxh7|Black accepts.',
+  'Qh5+|The queen comes in with check.',
+  'Kg8|The king goes back.',
+  'Ne4|The point of luring the queen to c5. The knight hits it and is on its way to g5. The d5 pawn cannot take, because then your queen takes the queen on c5.',
+  'Qc4|The queen moves away.',
+  'Ng5|Queen and knight threaten mate on h7.',
+  'Rfd8|Black makes room for the king to run to f8.',
+  'Qxf7+|The queen crashes in with check, and the king has no safe place. This is the attack to aim for.'],
+  p:'The recipe: clear the defenders, give the bishop on h7, check with the queen on h5, bring a knight to g5.'},
+ {n:'Black plays ...b6',s:'Push e4',v:1,m:['d4','d5','Bf4','Nf6','e3','e6','Nd2','Bd6','Bg3','O-O','Bd3','c5','c3','Nc6','Ngf3',
+  'b6|Black develops the other bishop instead of preparing ...e5.',
+  'e4|Strike in the centre. You threaten e5, which would fork the bishop and the knight.',
+  'Be7|Black steps out of the fork.',
+  'e5|Gain space and push the knight away from the king\'s defence.',
+  'Nh5|The knight goes to the edge, looking at your g3 bishop.',
+  'O-O|You are safe and have more space. Black\'s knight on h5 is out of play for now.'],
+  p:'Ask one question each move: is Black ready for ...e5? If yes, play Ne5. If not, look at e4.'},
+ {n:'Black swaps bishops on g3',s:'Why you are happy to see ...Bxg3',m:['d4','d5','Bf4','Nf6','e3','e6','Nd2','Bd6','Bg3',
+  'Bxg3|Black trades your London bishop, but it costs them something.',
+  'hxg3|Take towards the centre. The h-file is now open for your rook on h1, so do not rush to castle.',
+  'c5|Black strikes at d4, as usual.',
+  'c3|Hold the centre before you attack. A wing attack works best when the middle is solid.',
+  'Nc6|Black develops and presses d4 again.',
+  'Ngf3|Develop and look at e5.',
+  'O-O|Black castles straight into the open file.',
+  'Bd3|Bishop and rook both look at h7. Ideas now are Ne5, Qe2 and castling queenside.'],
+  p:'When Black takes on g3, recapture with the h-pawn and think twice before castling kingside. Your rook is already in the attack.'},
+ {n:'Checkmate down the h-file',s:'What the open file is for',m:['d4','d5','Bf4','Nf6','e3','e6','Nd2','Bd6','Bg3','Bxg3','hxg3','c5','c3','Nc6','Ngf3','O-O','Bd3',
+  'b6|Black carries on developing and does not notice the danger on the h-file.',
+  'Ne5|The knight takes its best square and clears the way for your queen.',
+  'Nxe5|Natural looking, but it opens the door.',
+  'dxe5|Your pawn now hits the knight on f6, the main defender of h7.',
+  'Nd7|A losing move. The knight leaves and nobody guards h7.',
+  'Bxh7+|The rook on h1 stands behind this bishop, so the king is not allowed to take it.',
+  'Kh8|The only move.',
+  'Bf5+|Step back and uncover a check from the rook. The bishop also keeps its eye on h7.',
+  'Kg8|The king returns.',
+  'Qh5|Now the queen joins on the open file. You threaten mate on h7 and h8, and Black cannot hold everything.'],
+  p:'Three signs to look for: an open h-file with your rook on it, a bishop on d3, and no black knight on f6.'},
+ {n:'Early ...c5 with ...Nf6',s:'Why the knight goes to d2 first',v:1,m:['d4','d5','Bf4',
+  'c5|Black attacks d4 at once. The c1 bishop has left, so b2 is a little weak too.',
+  'e3|Keep the centre firm.',
+  'Nc6|A second attacker on d4.',
+  'c3|Build the triangle early. Now d4 is well guarded.',
+  'Nf6|Black develops.',
+  'Nd2|Again this knight comes first. It covers b1, so your a1 rook will have a safe answer if the queen ever takes on b2.',
+  'Qb6|The most annoying move for London players. The queen hits b2.',
+  'Qb3|Guard b2 and offer a queen trade. If Black takes, you recapture with the a-pawn and open a file for your rook.',
+  'c4|Black gains space and pushes your queen.',
+  'Qc2|Step back. Now ...Bf5 does not work: you take the bishop, and after ...Qxb2 your rook slides to b1.',
+  'g6|Black prepares ...Bf5 properly.',
+  'e4|The thematic push. Black\'s c-pawn has stopped attacking d4, so you can open the centre.'],
+  p:'Meet ...Qb6 with Qb3. When Black pushes ...c4, the pressure on d4 is gone and e4 becomes your plan.'},
+ {n:'Early ...Qb6 and the ...Bf5 trick',s:'When Black skips ...Nf6',m:['d4','d5','Bf4',
+  'c5','e3','Nc6','c3',
+  'Qb6|The queen comes out even earlier and hits b2.',
+  'Qb3|Simple and strong: guard b2 and offer a queen trade. If Black takes, you recapture with the a-pawn and open a file for your rook.',
+  'c4|Black gains space and pushes your queen.',
+  'Qc2|Step back, still guarding b2.',
+  'Bf5|A trick. If you grab the bishop, Black\'s queen takes on b2 and then your rook on a1. Taking is playable, but the game gets wild.',
+  'Qc1|Stay calm and keep b2 covered. Black\'s c4 pawn has gone too far to attack d4 any more.',
+  'Nf6|Black develops.',
+  'Nf3|Finish developing. Later you can play b3 to break up the c4 and d5 pawns.'],
+  p:'Meet ...Qb6 with Qb3. When Black pushes ...c4, the pressure on d4 is gone and b3 is your way to open the game.'},
+ {n:'Black trades pawns on d4',s:'An open file and easy development',m:['d4','d5','Bf4','c5','e3',
+  'cxd4|Black clears up the centre early.',
+  'exd4|Take with the e-pawn. You get a half-open e-file for your rook and a strong post on e5.',
+  'Nc6|Black develops towards d4.',
+  'c3|Cover d4 for good.',
+  'Nf6|Black develops.',
+  'Bd3|Take control of f5 so Black\'s light bishop has no easy square.',
+  'Bg4|It comes here instead.',
+  'Qb3|With the bishop gone from c8, b7 has lost its guard. Always look at b7 when that bishop leaves.',
+  'Qd7|Black guards b7.',
+  'Nd2|Develop and support the other knight coming to f3.',
+  'e6|Black opens a path for the king\'s bishop.',
+  'Ngf3|Ready to castle, put a rook on e1 and jump into e5.'],
+  p:'After ...cxd4, exd4 your plan is: castle, rook to e1, knight to e5.'},
+ {n:'Early ...Bf5: trade it',s:'Black plays 2...Bf5',v:1,m:['d4','d5','Bf4',
+  'Bf5|Black copies you and gets the good bishop out.',
+  'e3|Support d4 and open the way for Bd3.',
+  'e6|Black does the same.',
+  'Bd3|Offer a trade straight away. Black\'s bishop would otherwise stand as well as yours.',
+  'Bxd3|Black trades.',
+  'Qxd3|Your queen is active and supports both c4 and e4.',
+  'c6|Black builds a solid wall.',
+  'Nd2|Prepare e4.',
+  'Nf6|Black watches e4.',
+  'Ngf3|Develop and control e5.',
+  'Be7|Black prepares to castle.',
+  'O-O|You castle first.',
+  'O-O|Black castles.',
+  'h3|Give the f4 bishop a home on h2, in case of ...Nh5. Then choose between c4 and e4.'],
+  p:'If you want a quiet game, trade the f5 bishop. If you want to press, see the next line with c4 and Qb3.'},
+ {n:'Later ...Bf5: attack b7',s:'Switch to c4 and Qb3',m:['d4','d5','Bf4','Nf6','e3',
+  'Bf5|Black gets their bishop outside the pawns too.',
+  'c4|Change plans. That bishop no longer guards b7, so open the queenside instead of playing c3.',
+  'c6|Black props up d5.',
+  'Nc3|Add pressure on d5.',
+  'e6|Black builds a solid wall.',
+  'Qb3|Aim at b7.',
+  'Qb6|Black offers to trade queens.',
+  'c5|Gain space with a hit on the queen.',
+  'Qxb3|Black trades.',
+  'axb3|Doubled pawns, but the a-file is open for your rook and the b-pawns can march with b4 and b5.'],
+  p:'If Black\'s light bishop leaves c8 early, think c4 and Qb3.'},
+ {n:'King\'s Indian setup',s:'Black plays ...g6, ...Bg7 and ...d6',m:['d4',
+  'Nf6|Black waits before choosing a centre.',
+  'Bf4|The same setup works here.',
+  'g6|Black will put the bishop on g7, aiming at your centre.',
+  'Nf3|Develop and guard e5 and d4.',
+  'Bg7|Black\'s bishop is strong on this long diagonal.',
+  'e3|Block that diagonal with a solid pawn chain.',
+  'O-O|Black castles.',
+  'Be2|Not Bd3 this time. The g6 pawn blocks the way to h7, and on e2 the bishop is out of reach of a fork from ...e5 and ...e4.',
+  'd6|Black prepares ...e5.',
+  'h3|Make a hiding place on h2 for your bishop.',
+  'Nbd7|Black supports ...e5 again.',
+  'O-O|Get the king safe before the centre opens.',
+  'Qe8|One more piece behind ...e5.',
+  'c4|With the bishop on g7 biting on d4, take space on the queenside. That is where you will play.',
+  'e5|Black finally gets the push.',
+  'Bh2|Now you see why you played h3. The bishop is safe and still watches e5.'],
+  p:'Against ...g6 play Be2 and h3, castle, then expand with c4. Black plays on the kingside, you play on the queenside.'},
+ {n:'Grünfeld setup',s:'Black plays ...g6 with ...d5',m:['d4','Nf6','Bf4','g6','Nf3','Bg7','e3','O-O','Be2',
+  'd5|Black takes a share of the centre.',
+  'O-O|King first.',
+  'c5|Black hits d4 at once, with help from the g7 bishop.',
+  'c3|The triangle holds d4 and blunts the g7 bishop.',
+  'Nc6|More pressure on d4.',
+  'Nbd2|Everything is protected. Next aim for Ne5.'],
+  p:'c3 and e3 make the g7 bishop stare at a wall. Then use e5.'},
+ {n:'Black plays ...b6 and ...Bb7',s:'Save your bishop with h3',m:['d4','Nf6','Bf4',
+  'e6|Flexible. Black has not shown a plan yet.',
+  'e3|Carry on with the setup.',
+  'b6|The bishop is going to b7 to watch e4.',
+  'Nf3|Develop.',
+  'Bb7|Black controls e4, so you will not get e4 quickly.',
+  'Bd3|Put your own piece in the fight for e4.',
+  'Be7|Black prepares to castle.',
+  'h3|Black was thinking about ...Nh5 to trade your f4 bishop. Now it can drop back to h2.',
+  'O-O|Black castles.',
+  'O-O|You castle too.',
+  'c5|The usual hit on d4.',
+  'c3|And the usual answer. Next is Nbd2.'],
+  p:'If your bishop has no square to run to, play h3 before Black gets ...Nh5.'},
+ {n:'The Dutch',s:'Black plays 1...f5',m:['d4',
+  'f5|Black grabs e4 but weakens the squares around their own king.',
+  'Bf4|Good here too. The bishop takes over the dark squares that ...f5 has loosened.',
+  'Nf6|Black develops.',
+  'e3|Open the way for the other bishop.',
+  'e6|Black\'s light bishop is shut in again.',
+  'Nf3|Develop and look at e5.',
+  'Be7|Black prepares to castle.',
+  'Bd3|Pressure on f5 and e4.',
+  'O-O|Black castles.',
+  'O-O|So do you.',
+  'd6|Black covers e5.',
+  'c4|No need for the triangle, because Black is not attacking d4. Take space and bring the knight to c3.'],
+  p:'Against the Dutch use c4 and Nc3, and look for a well-timed e4.'}]},
+
+{id:'colle',name:'Colle System',about:'Build quietly with e3, Bd3 and c3, castle, then free the c1 bishop with b4 or e4. This is the Colle-Koltanowski version.',lines:[
+ {n:'The main line with b4',s:'Take on c5 and gain time on the bishop',v:1,m:[
+  'd4','d5','Nf3','Nf6','e3','e6','Bd3','c5','c3','Nc6','Nbd2','Bd6','O-O','O-O','dxc5','Bxc5',
+  'b4|Hit the bishop and gain space on the queenside for free.',
+  'Bd6|The bishop returns to a useful square.',
+  'Bb2|Your problem bishop has found a diagonal. It is hidden behind c3 for now, but c4 can open it.',
+  'e5|Black takes the centre and threatens ...e4.',
+  'e4|Stop that and strike back. Now the centre pawns face each other and your pieces are ready.',
+  'Bg4|Black pins your knight.',
+  'h3|Ask the bishop what it wants to do.'],
+  p:'Setup: d4, Nf3, e3, Bd3, c3, Nbd2, O-O. Then dxc5, b4 and Bb2. The c1 bishop is the piece to worry about, and this plan solves it.'},
+ {n:'The classic e4 push',s:'The older plan, without b4',alt:1,m:[
+  'd4|Start with the queen\'s pawn.',
+  'd5|Black holds e4.',
+  'Nf3|Develop first. In the Colle the f4 bishop move is left out.',
+  'Nf6|Black guards e4 again.',
+  'e3|You shut in your own c1 bishop on purpose. It gets out later, through b2 or after e4.',
+  'e6|Black does the same.',
+  'Bd3|The key piece. It supports e4 and looks at h7.',
+  'c5|Black attacks d4.',
+  'c3|Hold d4, and give the bishop c2 as a retreat square.',
+  'Nc6|Black develops.',
+  'Nbd2|Another piece behind e4.',
+  'Bd6|An active square, but it can be hit by a pawn on e5.',
+  'O-O|Castle before you open the centre.',
+  'O-O|Black castles.',
+  'dxc5|Take first, so Black cannot swap on d4. It also pulls the bishop to c5, where a pawn can hit it.',
+  'Bxc5|The bishop has moved twice.',
+  'e4|The other way to free yourself. Your bishop on c1 wakes up and you threaten e5, chasing the knight away from the king.',
+  'Qc7|Black takes control of e5.',
+  'Qe2|Back up the e-pawn, so e5 becomes a real threat.'],
+  p:'Setup: d4, Nf3, e3, Bd3, c3, Nbd2, O-O. This time free the bishop with e4 at once. If Black\'s bishop goes to e7 instead of d6, the same plan reaches the same position. Be careful with the famous Bxh7+ sacrifice here: while your knight on d2 blocks the c1 bishop, Black can often answer Ng5+ with ...Qxg5.'},
+ {n:'The e5 pawn fork',s:'Why e4 is such a strong threat',m:['d4','d5','Nf3','Nf6','e3','e6','Bd3','c5','c3','Nc6','Nbd2','Bd6','O-O',
+  'b6|Black develops the other side first.',
+  'e4|Black has not castled yet, so open the centre right away. The threat is e5.',
+  'O-O|Black misses it.',
+  'e5|A fork. One pawn attacks the bishop on d6 and the knight on f6, and Black cannot save both.'],
+  p:'Whenever Black has a bishop on d6 and a knight on f6, look for the pawn push to e5.'},
+ {n:'The classic e4 push: Black takes',s:'A quiet, slightly better game',alt:1,m:['d4','d5','Nf3','Nf6','e3','e6','Bd3','c5','c3','Nc6','Nbd2','Bd6','O-O','O-O','dxc5','Bxc5','e4',
+  'dxe4|Black removes the danger of e5.',
+  'Nxe4|Take back with a piece in the centre.',
+  'Nxe4|Black trades to ease the pressure.',
+  'Bxe4|Your bishop is lovely here, watching both h7 and b7.',
+  'Qxd1|Black heads for an ending.',
+  'Rxd1|You own the open d-file. You also have three pawns against two on the queenside, which can become a passed pawn.'],
+  p:'Not every opening ends in an attack. In the ending, use the d-file and push your queenside pawns.'},
+ {n:'Black trades pawns on d4',s:'Use the e-file and e5',m:['d4','d5','Nf3','Nf6','e3','e6','Bd3','c5','c3',
+  'cxd4|Black releases the tension early.',
+  'exd4|Take with the e-pawn. Your c1 bishop is free and the e-file is half open.',
+  'Nc6|Black develops.',
+  'O-O|Safety first.',
+  'Bd6|Black fights for e5.',
+  'Re1|Put the rook on the half-open file. It supports a knight on e5.',
+  'O-O|Black castles.',
+  'Nbd2|Next come Nf1, Ne5 or Bg5, depending on what Black does.'],
+  p:'With the pawns fixed on d4 and d5 you no longer need e4. Put a knight on e5 instead.'},
+ {n:'Black plays ...Bf5',s:'Hit back with c4',v:1,m:['d4','d5','Nf3','Nf6','e3',
+  'Bf5|A good answer to the Colle. Black takes the diagonal your bishop wanted.',
+  'c4|So change plans. The bishop has left c8, which means b7 is weak. Open the queenside.',
+  'c6|Black supports d5.',
+  'Nc3|More pressure on d5.',
+  'e6|Black builds a solid wall.',
+  'Qb3|Aim at b7.',
+  'Qb6|Black offers to trade queens.',
+  'c5|Gain space with a hit on the queen.',
+  'Qxb3|Black trades.',
+  'axb3|The a-file is open for your rook and the b-pawns can march. This is the same idea as in the London.'],
+  p:'When Black\'s light bishop gets out early, stop thinking about h7 and play c4 with Qb3.'},
+ {n:'Black plays ...g6',s:'Switch to the London',m:['d4',
+  'Nf6|Black keeps you guessing.',
+  'Nf3|Develop and wait.',
+  'g6|Now a bishop on d3 would only stare at the g6 pawn.',
+  'Bf4|So change to the London setup. Knowing both systems pays off here.',
+  'Bg7|Black finishes the plan.',
+  'e3|A solid chain against the g7 bishop.',
+  'O-O|Black castles.',
+  'Be2|The right square for this bishop against ...g6.',
+  'd6|Black wants ...e5.',
+  'h3|Give the f4 bishop a home on h2. You are now in the London line called King\'s Indian setup.'],
+  p:'The Colle is best against ...d5 and ...e6. Against ...g6, the London bishop on f4 does more.'},
+ {n:'Black plays ...b6 and ...Bb7',s:'Black guards e4, so use c4',m:['d4','Nf6','Nf3',
+  'e6|Black stays flexible.',
+  'e3|Carry on with the setup.',
+  'b6|The bishop will watch e4 from b7.',
+  'Bd3|Fight for e4.',
+  'Bb7|Black controls it well.',
+  'O-O|Castle.',
+  'Be7|Black prepares to castle.',
+  'c4|The quick e4 push is hard to get, so take space on the queenside.',
+  'O-O|Black castles.',
+  'Nc3|Develop and add to the fight for e4 and d5.',
+  'd5|Black claims the centre.',
+  'b3|Hold c4 and let the c1 bishop out to b2.'],
+  p:'If you cannot play e4, use c4, Nc3 and Bb2.'}]},
+
+{id:'zuk',name:'Colle-Zukertort',about:'The same start as the Colle, but with b3 and Bb2. Both bishops point at Black\'s king, and Ne5 with f4 leads the attack.',lines:[
+ {n:'The main setup',s:'b3, Bb2, Ne5 and f4',v:1,m:[
+  'd4|Start as in every Colle.',
+  'd5|Black holds e4.',
+  'Nf3|Develop first.',
+  'Nf6|Black develops.',
+  'e3|Support d4.',
+  'e6|Black\'s usual setup.',
+  'Bd3|One bishop aims at h7.',
+  'c5|Black hits d4.',
+  'b3|This is the difference from the c3 Colle. Your second bishop will go to b2.',
+  'Nc6|Black develops.',
+  'O-O|King safe.',
+  'Bd6|Black watches e5.',
+  'Bb2|Now both bishops point towards Black\'s kingside, and e5 is under control.',
+  'O-O|Black castles into it.',
+  'Nbd2|Develop the last minor piece. If ...Nb4 comes, your bishop can step back to e2.',
+  'b6|Black develops the other bishop.',
+  'a3|A small but useful move. It takes b4 away from the knight for good.',
+  'Bb7|Black finishes developing.',
+  'Ne5|Take the strong square. The b2 bishop and the d4 pawn both support it.',
+  'Ne7|Black brings the knight over to defend the king.',
+  'f4|Cement the knight.',
+  'Ne4|Black blocks your d3 bishop with a knight.',
+  'Qe2|Keep developing. The rook can slide to the centre later.',
+  'f6|Black kicks your knight.',
+  'Nef3|Drop it back. Black\'s pawn has left the king a little more open.',
+  'Rc8|Black develops the last piece.',
+  'c4|The attack on h7 is blocked, so break in the centre instead.'],
+  p:'Setup: b3, Bb2, O-O, Nbd2, a3, Ne5, f4. Then see whether Black has blocked the d3 bishop. If yes, play c4. If not, attack.'},
+ {n:'Black trades on d4: the rook lift',s:'How to attack step by step',v:1,m:['d4','d5','Nf3','Nf6','e3','e6','Bd3','c5','b3','Nc6','O-O','Bd6','Bb2','O-O','Nbd2',
+  'cxd4|Black releases the tension.',
+  'exd4|Take with the e-pawn to keep control of e5.',
+  'b6|Black prepares ...Bb7.',
+  'a3|Keep the knight out of b4.',
+  'Bb7|Black develops.',
+  'Ne5|The strong square again.',
+  'Qc7|Black attacks e5.',
+  'Qe2|Protect the knight once more.',
+  'Ne7|Black brings a defender.',
+  'f4|Now the knight cannot be moved easily.',
+  'b5|Black looks for play on the other side.',
+  'Rf3|The rook lift. It is going to h3 to join the bishop against h7. You can also push g4 and g5 to chase the f6 knight away.'],
+  p:'Ne5, Qe2, f4, Rf3, Rh3. Each move adds one attacker, and Black has to find the defence.'},
+ {n:'Black takes on e5',s:'Win space and chase the knight',m:['d4','d5','Nf3','Nf6','e3','e6','Bd3','c5','b3','Nc6','O-O','Bd6','Bb2','O-O','Nbd2','b6','a3','Bb7','Ne5',
+  'Bxe5|Black removes the strong knight.',
+  'dxe5|Your pawn drives away the best defender of the king.',
+  'Nd7|The knight steps back and attacks e5.',
+  'f4|Protect e5. You have more space and two bishops. Qh5 is an idea.'],
+  p:'Black gave up the dark-squared bishop, so you have the bishop pair. Keep e5 protected and bring the queen and rook over.'},
+ {n:'Black checks with ...Qa5+',s:'A small problem with b3',m:['d4','d5','Nf3','Nf6','e3','e6','Bd3','c5','b3',
+  'Qa5+|Black uses the hole on the a5 to e1 diagonal.',
+  'c3|Block it. The b2 bishop will be shut in for a while, but d4 is very solid.',
+  'Nc6|Black develops.',
+  'O-O|Castle, so there are no more checks.',
+  'Bd6|Black develops.',
+  'Bb2|It looks passive here, but it backs up c3. You can open its path later with c4 or b4.',
+  'O-O|Black castles.',
+  'Nbd2|Now you can prepare e4, just like the other Colle.'],
+  p:'Do not panic at the check. Play c3 and return to the e4 plan.'}]}
+];
+
+/* checked once: moves as uci, and each idea stored by position and move */
+for(const c of OP_COURSE){c.notes={};for(const l of c.lines){let p=Chess.parse(START);l.u=[];
+  for(const x of l.m){const i=x.indexOf('|'),m=Chess.bySan(p,i<0?x:x.slice(0,i)),u=Chess.uci(m);if(i>0)c.notes[OPK(p)+u]=x.slice(i+1);l.u.push(u);p=Chess.make(p,m)}}}
+const lnLine=()=>OP_COURSE[OP.lnC].lines[OP.learn.l];
+const lnKey=l=>OP_COURSE[OP.lnC].id+':'+OP_COURSE[OP.lnC].lines[l].n;
+function lnAt(n){let p=Chess.parse(START),m=null,q=p;if(OP.learn)for(const u of lnLine().u.slice(0,n)){q=p;m=Chess.byUci(p,u);p=Chess.make(p,m)}return{p,m,q}}
+const lnPos=()=>lnAt(OP.learn?OP.learn.at:0).p;
+const lnIdea=(q,m)=>OP_COURSE[OP.lnC].notes[OPK(q)+Chess.uci(m)]||'';
+const lnSay=(q,m)=>'<p><b>'+q.full+(q.turn==='w'?'. ':'… ')+esc(Chess.san(q,m))+'</b> <small class="note">'+(q.turn==='w'?'your move':'Black')+'</small></p><p>'+esc(lnIdea(q,m))+'</p>';
+function lnGo(n){const L=OP.learn;if(!L||L.prac)return;L.at=Math.max(0,Math.min(lnLine().u.length,n));OP.last=lnAt(L.at).m;renderOpenings()}
+function lnOpen(l){OP.learn={l,at:0,prac:false,wait:false,miss:0,fb:'',t0:0};OP.last=null;OP.sel=-1;OP.orient='w';renderOpenings();if(innerWidth<=900)$('v-openings').querySelector('.trainer').scrollIntoView({block:'start'})}
+function lnPractise(){Object.assign(OP.learn,{at:0,prac:true,wait:true,miss:0,fb:'',missed:false,t0:Date.now()});OP.last=null;OP.sel=-1;renderOpenings()}
+function lnAnswer(m){const L=OP.learn,want=lnLine().u[L.at],q=lnPos();
+  if(Chess.uci(m)!==want){if(!L.missed)L.miss++;L.missed=true;OP.mark=m.to;L.fb='<p class="fb no">Not the move in this line. Try again, or press Show me.</p>';renderOpenings();setTimeout(()=>{if(OP.learn===L){OP.mark=-1;opDraw()}},700);return}
+  logTime(Date.now()-L.t0,!L.missed);L.at++;L.missed=false;L.wait=false;OP.last=m;L.fb=lnSay(q,m);
+  if(L.at>=lnLine().u.length)lnFinish();else setTimeout(()=>{if(OP.learn!==L||!L.prac||L.wait||OP.mode!=='learn')return;const r=lnPos(),b=Chess.byUci(r,lnLine().u[L.at]);L.at++;OP.last=b;
+    L.fb+=lnSay(r,b);if(L.at>=lnLine().u.length)lnFinish();else{L.wait=true;L.t0=Date.now()}renderOpenings()},700);
+  renderOpenings()}
+function lnFinish(){const L=OP.learn;L.wait=false;L.over=true;if(!L.miss){D.learnt[lnKey(L.l)]=today();save()}}
+function lnRender(){const c=OP_COURSE[OP.lnC],L=OP.learn;$('lnPick').hidden=!!L;$('lnView').hidden=!L;
+  $('opStart').disabled=$('opBack').disabled=!L||L.prac||!L.at;$('opFwd').disabled=!L||L.prac||L.at>=lnLine().u.length;
+  if(!L){$('lnCourses').innerHTML=OP_COURSE.map((x,i)=>'<button class="b" data-c="'+i+'" aria-pressed="'+(i===OP.lnC)+'">'+esc(x.name)+'</button>').join('');$('lnAbout').textContent=c.about;
+    $('lnLines').innerHTML=c.lines.map((l,i)=>'<button class="lnrow" data-l="'+i+'"><span><b>'+esc(l.n)+'</b><small>'+esc(l.s)+'</small></span>'+(D.learnt[lnKey(i)]?'<span class="tag done">Learned</span>':'<span class="tag">'+Math.ceil(l.u.length/2)+' moves</span>')+'</button>').join('');return}
+  const l=lnLine(),end=L.at>=l.u.length;$('lnName').textContent=l.n;$('lnSub').textContent=c.name+' · '+l.s;
+  $('lnMoves').innerHTML=lineHTML(l.u.slice(0,L.at),L.at,!L.prac);
+  const plan='<p><b>What to remember</b></p><p>'+esc(l.p)+'</p>';let h='',btn='';
+  if(L.prac){if(end)h='<p class="fb ok">'+(L.miss?'Line finished with '+L.miss+' miss'+(L.miss>1?'es':'')+'. Play it once without a miss to mark it as learned.':'No misses. This line is marked as learned.')+'</p>'+plan;
+    else h=(L.fb||'<p><b>Play the line from memory.</b></p><p>You are White. Peck plays Black\'s moves.</p>')+(L.wait&&L.at?'<p><b>Your move.</b></p>':'');
+    btn=end?'<button class="b p" data-a="prac">Practise again</button><button class="b" data-a="read">Read it again</button>':'<button class="b" data-a="show"'+(L.wait?'':' disabled')+'>Show me</button><button class="b" data-a="read">Stop practising</button>'}
+  else{const a=lnAt(L.at);h=L.at?lnSay(a.q,a.m)+(end?plan:''):'<p><b>'+esc(l.s)+'</b></p><p>Step through the moves and read the idea behind each one. Then play the line from memory.</p>';
+    btn='<button class="b lnphone" data-a="back" aria-label="Back one move"'+(L.at?'':' disabled')+'>◀</button>'+(end?'':'<button class="b p" data-a="next">Next move</button>')+'<button class="b'+(end?' p':'')+'" data-a="prac">Practise</button>'}
+  $('lnCard').innerHTML=h;$('lnBtns').innerHTML=btn+'<button class="b" data-a="all">All lines</button>'}
+$('lnCourses').onclick=e=>{const b=e.target.closest('button');if(!b)return;OP.lnC=+b.dataset.c;$('lnMsg').textContent='';lnRender()};
+$('lnLines').onclick=e=>{const b=e.target.closest('button');if(b)lnOpen(+b.dataset.l)};
+$('lnMoves').onclick=e=>{const b=e.target.closest('button[data-ply]');if(b)lnGo(+b.dataset.ply)};
+$('lnBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;const L=OP.learn,a=b.dataset.a;
+  if(a==='next')lnGo(L.at+1);else if(a==='back')lnGo(L.at-1);else if(a==='prac')lnPractise();else if(a==='read'){L.prac=false;L.wait=false;lnGo(0)}else if(a==='all'){OP.learn=null;OP.last=null;OP.sel=-1;renderOpenings()}
+  else if(a==='show'&&L.wait){const q=lnPos(),m=Chess.byUci(q,lnLine().u[L.at]);if(!L.missed)L.miss++;L.missed=true;L.fb='<p>The move is <b>'+esc(Chess.san(q,m))+'</b>. '+esc(lnIdea(q,m))+'</p>';OP.sel=m.from;renderOpenings()}};
+$('lnAdd').onclick=()=>{const c=OP_COURSE[OP.lnC],use=c.lines.filter(l=>!l.alt),clash=new Set();
+  for(const l of use){let p=Chess.parse(START);for(const u of l.u){const k=OPK(p),had=(D.rep.w[k]||[])[0];if(p.turn==='w'&&had&&had!==u)clash.add(k);p=Chess.make(p,Chess.byUci(p,u))}}
+  if(clash.size&&!confirm('Your White repertoire already plays a different move in '+clash.size+' position'+(clash.size>1?'s':'')+'. It keeps one move for each position, so adding the '+c.name+' replaces '+(clash.size>1?'those moves':'that move')+'. Lines that depended on '+(clash.size>1?'them':'it')+' will stop coming up in Drill. Continue?'))return;
+  opImport('w',use.map(l=>l.m.map(x=>x.split('|')[0]).join(' ')));renderOpenings();$('lnMsg').className='msg ok';$('lnMsg').textContent='Added '+use.length+' lines from the '+c.name+' to your White repertoire. Drill will bring the moves back on a schedule.'};
 
 /* drill mode: spaced repetition on your own moves */
 function opDrillStart(){const due=opDue(OP.side).sort((a,b)=>a.ln.length-b.ln.length);OP.drill={queue:due,done:0,right:0,cur:null,pos:Chess.parse(START),wait:false,miss:false,t0:0};opDrillNext()}
