@@ -40,8 +40,8 @@ h2{font-size:clamp(26px,3.6vw,38px);margin-bottom:10px}h3{font-size:19px;margin:
 </style>
 <header class="top">
   <a class="brand" href="#puzzles"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 27V12c0-4 3-7 7-7 3 0 5 1.5 6 4l6 2-6 1.5c-.5 1-1.3 1.8-2.3 2.3L19 27z" fill="currentColor"/><path d="M14 5.5c1-2 3.6-3 6-2.2-1.3.3-2.3 1-3 2.2z" fill="var(--red)"/><circle cx="18" cy="9" r="1.2" fill="var(--bg)"/></svg>Peck</a>
-  <nav class="nav" aria-label="Views"><a href="#puzzles" data-v="puzzles">Puzzles</a><a href="#practice" data-v="practice">Practice</a><a href="#board" data-v="board">Board</a><a href="#grow" data-v="grow">Grow</a><a href="#streak" data-v="streak">Streak</a><a href="#games" data-v="games">My games</a><a href="#openings" data-v="openings">Openings</a><a href="#lasker" data-v="lasker">Lasker</a><a href="#books" data-v="books">Book studies</a></nav>
-  <select class="navsel" id="navSel" aria-label="Go to"><option value="puzzles">Puzzles</option><option value="practice">Practice</option><option value="board">Board</option><option value="grow">Grow</option><option value="streak">Streak</option><option value="games">My games</option><option value="openings">Openings</option><option value="lasker">Lasker</option><option value="books">Book studies</option></select>
+  <nav class="nav" aria-label="Views"><a href="#puzzles" data-v="puzzles">Puzzles</a><a href="#practice" data-v="practice">Practice</a><a href="#board" data-v="board">Board</a><a href="#grow" data-v="grow">Grow</a><a href="#streak" data-v="streak">Streak</a><a href="#games" data-v="games">My games</a><a href="#openings" data-v="openings">Openings</a><a href="#books" data-v="books">Book studies</a></nav>
+  <select class="navsel" id="navSel" aria-label="Go to"><option value="puzzles">Puzzles</option><option value="practice">Practice</option><option value="board">Board</option><option value="grow">Grow</option><option value="streak">Streak</option><option value="games">My games</option><option value="openings">Openings</option><option value="books">Book studies</option></select>
   <div class="hud"><span id="hudStreak"></span><span class="hearts" id="hudHearts"></span></div>
 </header>
 <main>
@@ -329,8 +329,13 @@ textarea.optxt{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;
     </div>
   </div>
 </section>
-<!-- ============ LASKER (guided lessons) ============ -->
+<!-- ============ BOOK STUDIES (guided lessons, one tab per book) ============ -->
 <style>
+.bktabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.bktabs a{display:grid;align-content:center;min-height:48px;padding:8px 16px;color:var(--mut);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px}
+.bktabs a:hover{color:var(--ink)}.bktabs a[aria-current=true]{color:var(--ink);border-color:var(--red)}.bktabs a:focus-visible{outline:3px solid #1e78ff;outline-offset:-3px}
+.bktabs small{font-size:14px}
+@media(max-width:600px){.bktabs{gap:0;margin-bottom:14px}.bktabs a{flex:1;padding:8px 4px;text-align:center;font-size:15px}.bktabs small{display:none}}
 .lkintro{max-width:70ch;margin:0 0 14px}
 .lkunits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:22px 28px;margin-top:22px;align-items:start}
 .lkunits h3{margin:0}.lkunits section>p{margin:2px 0 10px;color:var(--mut);font-size:15px}
@@ -344,7 +349,9 @@ textarea.optxt{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;
 .lkview .trainer{scroll-margin-top:66px}.lkcard small{color:var(--mut)}
 @media(max-width:900px){.lkview .trainer{gap:10px}.lkview .pan{gap:10px}.lkbtns{order:-2}.lkcard{order:-1}.lkbtns .b{padding:10px 13px}}
 </style>
-<section id="v-lasker" class="band" hidden>
+<section id="v-books" class="band" hidden>
+  <nav class="bktabs" aria-label="Books"><a href="#lasker" data-b="lasker"><b>Edward Lasker</b><small>Chess Strategy</small></a><a href="#timman" data-b="timman"><b>Jan Timman</b><small>On the Attack</small></a><a href="#gelfand" data-b="gelfand"><b>Boris Gelfand</b><small>Positional Decision Making</small></a></nav>
+  <div id="b-lasker">
   <div id="lkPick">
     <h2>Learn to think with Edward Lasker</h2>
     <p class="lkintro">Lasker's book <i>Chess Strategy</i> teaches a few principles you can use to judge any move, so you don't have to memorise lines. These lessons follow his order. You play the moves on the board, and each one tells you why.</p>
@@ -374,28 +381,50 @@ textarea.optxt{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;
       </div>
     </div>
   </div>
-</section>
-<!-- ============ BOOK STUDIES (guided lessons, same engine as Lasker) ============ -->
-<section id="v-books" class="band" hidden>
-  <div id="bkPick">
-    <h2>Book studies</h2>
-    <p class="lkintro">Short lessons on the big ideas in two modern chess books. One is about attacking the king, the other about making small advantages grow. You play the moves on the board, and each one tells you why.</p>
-    <div class="btns"><button class="b p" id="bkGo"></button><span class="lbl" id="bkCount"></span></div>
-    <div class="lkunits" id="bkUnits"></div>
-    <h3>Where these come from</h3>
-    <p class="lkintro">The ideas follow Jan Timman's <i>On the Attack</i> (New In Chess, 2006) and Boris Gelfand's <i>Positional Decision Making in Chess</i> (Quality Chess, 2015, with Jacob Aagaard). The explanations are Peck's own, and nothing is quoted. Peck also added a few games and practice positions that are not from the books. The key moves were checked with a modern chess engine.</p>
-    <p class="lkintro">Peck is not connected with the authors or publishers. The books go much deeper, so buy them if you enjoy these lessons.</p>
   </div>
-  <div id="bkView" class="lkview" hidden>
+  <div id="b-timman" hidden>
+  <div id="taPick">
+    <h2>Attack the king with Jan Timman</h2>
+    <p class="lkintro">Timman's book <i>On the Attack</i> looks at how modern masters attack. These lessons take its big ideas one at a time: when an attack is ready, how to open the way, and how to keep it going.</p>
+    <div class="btns"><button class="b p" id="taGo"></button><span class="lbl" id="taCount"></span></div>
+    <div class="lkunits" id="taUnits"></div>
+    <h3>Where these come from</h3>
+    <p class="lkintro">The ideas follow <i>On the Attack</i> (New In Chess, 2006). The explanations are Peck's own, and nothing is quoted. The practice positions in the first two lessons and the game Short against Timman were added by Peck. The key moves were checked with a modern chess engine.</p>
+    <p class="lkintro">Peck is not connected with the author or publisher. The book goes much deeper, so buy it if you enjoy these lessons.</p>
+  </div>
+  <div id="taView" class="lkview" hidden>
     <div class="trainer">
-      <div class="bw"><div id="bkBoard" class="board" aria-label="Lesson board"></div></div>
+      <div class="bw"><div id="taBoard" class="board" aria-label="Lesson board"></div></div>
       <div class="pan">
-        <div><b id="bkName" style="font-size:19px"></b><br><small class="note" id="bkSub"></small></div>
-        <div class="meter" aria-hidden="true"><i id="bkBar" style="width:0"></i></div>
-        <div class="lncard lkcard" id="bkCard" aria-live="polite"></div>
-        <div class="btns lkbtns" id="bkBtns"></div>
+        <div><b id="taName" style="font-size:19px"></b><br><small class="note" id="taSub"></small></div>
+        <div class="meter" aria-hidden="true"><i id="taBar" style="width:0"></i></div>
+        <div class="lncard lkcard" id="taCard" aria-live="polite"></div>
+        <div class="btns lkbtns" id="taBtns"></div>
       </div>
     </div>
+  </div>
+  </div>
+  <div id="b-gelfand" hidden>
+  <div id="gePick">
+    <h2>Grow small advantages with Boris Gelfand</h2>
+    <p class="lkintro">Gelfand's book <i>Positional Decision Making in Chess</i> is about positions where nothing is hanging and you still have to choose. These lessons cover space, weak pawns, sleeping pieces and good trades.</p>
+    <div class="btns"><button class="b p" id="geGo"></button><span class="lbl" id="geCount"></span></div>
+    <div class="lkunits" id="geUnits"></div>
+    <h3>Where these come from</h3>
+    <p class="lkintro">The ideas follow <i>Positional Decision Making in Chess</i> (Quality Chess, 2015, with Jacob Aagaard). The explanations are Peck's own, and nothing is quoted. The position in the first lesson and the game Rubinstein against Salwe were added by Peck. The key moves were checked with a modern chess engine.</p>
+    <p class="lkintro">Peck is not connected with the author or publisher. The book goes much deeper, so buy it if you enjoy these lessons.</p>
+  </div>
+  <div id="geView" class="lkview" hidden>
+    <div class="trainer">
+      <div class="bw"><div id="geBoard" class="board" aria-label="Lesson board"></div></div>
+      <div class="pan">
+        <div><b id="geName" style="font-size:19px"></b><br><small class="note" id="geSub"></small></div>
+        <div class="meter" aria-hidden="true"><i id="geBar" style="width:0"></i></div>
+        <div class="lncard lkcard" id="geCard" aria-live="polite"></div>
+        <div class="btns lkbtns" id="geBtns"></div>
+      </div>
+    </div>
+  </div>
   </div>
 </section>
 </main>
@@ -824,10 +853,13 @@ function renderGames(){const L=D.games;$('gList').innerHTML=L.length?'<table cla
   return'<tr><td><a href="'+esc(g.url)+'" target="_blank" rel="noopener">vs '+esc(g.opp)+'</a> <small class="note">'+esc(new Date(g.date).toLocaleDateString())+'</small></td><td>'+esc(g.played)+'</td><td>'+esc(g.kind)+'</td><td>'+(r?'due '+(r.due<=today()?'today':esc(r.due)):'cleared')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="empty">Nothing imported yet.</p>'}
 
 /* ---------- routing ---------- */
-const VIEWS=['puzzles','practice','board','grow','streak','games','openings','lasker','books'];
-function route(){const v=(location.hash||'#puzzles').slice(1);view=VIEWS.includes(v)?v:'puzzles';
+const VIEWS=['puzzles','practice','board','grow','streak','games','openings','books'];
+/* the books inside Book studies; each has its own address, so #lasker still works */
+const BOOKS=['lasker','timman','gelfand'];let book='lasker';
+function route(){const v=(location.hash||'#puzzles').slice(1);view=BOOKS.includes(v)?'books':VIEWS.includes(v)?v:'puzzles';
+  if(view==='books'){book=BOOKS.includes(v)?v:BOOKS.includes(D.book)?D.book:'lasker';if(D.book!==book){D.book=book;save()}for(const k of BOOKS)$('b-'+k).hidden=k!==book;document.querySelectorAll('.bktabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.b===book))}
   for(const k of VIEWS)$('v-'+k).hidden=k!==view;$('navSel').value=view;document.querySelectorAll('.nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===view));
-  hud();if(view==='puzzles')renderHome();if(view==='grow')renderGrow();if(view==='streak')renderStreak();if(view==='games')renderGames();if(view==='openings')renderOpenings();if(view==='board')fbRender();if(view==='lasker')lkRender();if(view==='books')bkRender();
+  hud();if(view==='puzzles')renderHome();if(view==='grow')renderGrow();if(view==='streak')renderStreak();if(view==='games')renderGames();if(view==='openings')renderOpenings();if(view==='board')fbRender();if(view==='books')bookRender[book]();
   if(view==='practice'&&!G.kind){if(activeSet())startCycle();else{G.pos=Chess.parse(START);G.orient='w';drawBoard();buttons({home:true})}}}
 
 /* ================= Openings: repertoire builder, drills, gap finder ================= */
@@ -2285,7 +2317,7 @@ const LK_UNITS=[
   ["m","a3",""],
   ["f","Rfb8","Make the file yours for good.","Bring the other rook.","White's pieces are tied to their pawns. Lasker later won a pawn this way, which was enough to win the ending.","g7g6 c7c5 f8d8"]],
   p:"Rooks belong on open files. The first side to take one can attack pawns from the side and tie the other pieces down."}]}];
-/* The lesson player. cfg: p = id prefix, v = view name, k = key in the saved data, units = the lessons. Returns the render function. */
+/* The lesson player. cfg: p = id prefix, v = book name, k = key in the saved data, units = the lessons. Returns the render function. */
 function guided(cfg){if(!D[cfg.k])D[cfg.k]={done:{},old:false};
 const LK={l:null,sel:-1,drag:null,bad:-1};
 const LKL=cfg.units.flatMap(u=>u.L.map((l,i)=>Object.assign(l,{u,i})));
@@ -2310,7 +2342,7 @@ function lkDraw(){const b=$(cfg.p+'Board'),L=LK.l,p=lkPos(),s=L.d.S[L.at],o=L.d.
     h+='<button class="'+cls.join(' ')+'" data-i="'+i+'" aria-label="'+name+(pc?' '+(Chess.colorOf(pc)==='w'?'white ':'black ')+({k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'})[pc.toLowerCase()]:'')+'">'+(pc?'<span class="pc">'+pieceSVG(pc)+'</span>':'')
       +(vr===7?'<span class="co f">'+name[0]+'</span>':'')+(vf===0?'<span class="co r">'+name[1]+'</span>':'')+'</button>'}
   b.innerHTML=h}
-function lkRender(){if(view!==cfg.v)return;const L=LK.l;$(cfg.p+'Pick').hidden=!!L;$(cfg.p+'View').hidden=!L;
+function lkRender(){if(view!=='books'||book!==cfg.v)return;const L=LK.l;$(cfg.p+'Pick').hidden=!!L;$(cfg.p+'View').hidden=!L;
   if(!L){const n=LKL.filter(l=>D[cfg.k].done[l.id]).length,nx=LKL.find(l=>!D[cfg.k].done[l.id]);
     $(cfg.p+'Go').textContent=nx?(n?'Continue: ':'Start: ')+nx.t:'Start again from the first lesson';$(cfg.p+'Count').textContent=n+' of '+LKL.length+' lessons done';if($(cfg.p+'Old'))$(cfg.p+'Old').checked=!!D[cfg.k].old;
     $(cfg.p+'Units').innerHTML=cfg.units.map((u,i)=>'<section><h3>'+(i+1)+'. '+esc(u.t)+'</h3><p>'+esc(u.s)+'</p><div class="mvlist">'+u.L.map(l=>{const d=D[cfg.k].done[l.id];
@@ -2362,13 +2394,13 @@ $(cfg.p+'Btns').onclick=e=>{const b=e.target.closest('button');if(!b)return;cons
 $(cfg.p+'Units').onclick=e=>{const b=e.target.closest('button[data-l]');if(b)lkStart(+b.dataset.l)};
 $(cfg.p+'Go').onclick=()=>{const i=LKL.findIndex(l=>!D[cfg.k].done[l.id]);lkStart(i<0?0:i)};
 if($(cfg.p+'Old'))$(cfg.p+'Old').onchange=e=>{D[cfg.k].old=e.target.checked;save()};
-document.addEventListener('keydown',e=>{if(view!==cfg.v||!LK.l||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft'){lkGo(-1);e.preventDefault()}else if(e.key==='ArrowRight'){lkGo(1);e.preventDefault()}});
+document.addEventListener('keydown',e=>{if(view!=='books'||book!==cfg.v||!LK.l||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft'){lkGo(-1);e.preventDefault()}else if(e.key==='ArrowRight'){lkGo(1);e.preventDefault()}});
 return lkRender}
 /* ================= Book studies: guided lessons ================= */
 /* General ideas from the books named below, taught in Peck's own words. The games are public records; the practice positions marked "made for Peck" are new.
    Nothing is quoted from the books. Steps use the same format as LK_UNITS. */
-const BK_UNITS=[
-{t:"On the Attack",s:"Ideas from Jan Timman's book: when an attack works, and how to feed it",L:[
+const BK_TIMMAN=[
+{t:"Reach the king",s:"When an attack works, and how to open the way",L:[
  {id:"ready",t:"Is the attack ready?",s:"The same sacrifice, once right and once wrong",you:"w",S:[
   ["pos","r1bq1rk1/pp1n1ppp/1n2p3/3pP3/3P4/3B1N2/PP3PPP/R1BQ1RK1 w - - 0 1","This position was made for Peck. An attack works when your pieces can reach the king faster than the defenders can. So look before you jump: who guards the king on g8?","g8"],
   ["q","How many Black pieces guard the h7 pawn, apart from the king?",["None","One","Two"],0,"No knight on f6 and no bishop nearby. White's bishop on d3 already looks at h7, the knight can jump to g5 and the queen can go to h5. That is three attackers against a lonely king.","h7 d3 g5 h5"],
@@ -2458,7 +2490,8 @@ const BK_UNITS=[
   ["f","Nd7+","Use the knight one last time.","A check that forces a trade.","The rook must take, and White's rook gets to the seventh row."],
   ["m","Rxd7",""],
   ["f","Rxd7","Take back.","With the rook.","White has a rook and a pawn for two pieces, but the Black king has no cover. Kasparov chased it up the board and won on move 35."]],
-  p:"If your bishops point at the king, look for the pawn move that opens their lines. Then bring the queen and knight before you go hunting."},
+  p:"If your bishops point at the king, look for the pawn move that opens their lines. Then bring the queen and knight before you go hunting."}]},
+{t:"Keep up the pressure",s:"Use your lead before it fades, and bring every piece",L:[
  {id:"andersson",t:"Punish wasted moves",s:"Kasparov against Andersson, Tilburg 1981",you:"w",S:[
   ["pos","r2qkb1r/n1pp1pp1/4p1bp/1p6/1P1P3P/P3P1P1/1B1N1P2/R2QKB1R w KQkq - 0 14","You are Kasparov. Count Black's moves: the bishop on g6 has moved three times, and the knight has gone to a7, where it does nothing. The king is still in the middle.","g6 a7 e8"],
   ["f","d5","You are ahead in development. What should you do with the centre?","Open it, even at the cost of a pawn.","When the other king is in the middle, you want open lines. The bishop on b2 now looks at g7 as well.","h4h5"],
@@ -2547,8 +2580,9 @@ const BK_UNITS=[
   ["f","Kf4","And again.","One more step up the board.","From f4 the king can reach g5.","f6f4"],
   ["m","Bc8","Black attacks the rook on d7, but it is too late."],
   ["f","Kg5","The last step.","Next to the h6 square.","Black resigned. The king goes to h6 and the queen mates on g7. Black can only delay it."]],
-  p:"When the attack needs one more piece, ask which one is doing nothing. Only use the king when the other side has no way to check it."}]},
-{t:"Positional Decision Making in Chess",s:"Ideas from Boris Gelfand's book: small advantages, and how to choose between them",L:[
+  p:"When the attack needs one more piece, ask which one is doing nothing. Only use the king when the other side has no way to check it."}]}];
+const BK_GELFAND=[
+{t:"Space and small gains",s:"Take good squares and improve step by step",L:[
  {id:"space",t:"What space really means",s:"Pawns that take squares away",you:"w",S:[
   ["pos","r1bq1rk1/pp2bppp/3p1n2/2nPp3/2P1P3/2N2N2/PPQ1BPPP/R1B2RK1 w - - 0 1","This position was made for Peck. Having space is not about how far your pawns have gone. It is about which squares they take from the other side's pieces.","d5"],
   ["q","Which two squares does the pawn on d5 take away from Black's pieces?",["c6 and e6","c5 and e5","d6 and d7"],0,"A pawn attacks one step ahead on each side. Black's knights and bishop would love c6 and e6, but the pawn could take them there.","d5 c6 e6"],
@@ -2605,7 +2639,8 @@ const BK_UNITS=[
   ["f","Qg6","In she goes.","Next to the king.","Black cannot throw her out. A trade of queens would only help White's knights reach f5.","h5e8 a7b6 a2a1 a3a5 e3g4 h5f3"],
   ["m","Kf8",""],
   ["f","Nh5","Add one more piece.","A knight goes to the square the queen left.","Black resigned. His pieces are stuck on the back rows and the bishop on g7 is under heavy attack.","a3a5 a7b6 a2a1 g1h2 e3g4 h3h4"]],
-  p:"With more space, do not let your opponent trade his way out. Tie him down on one side, then play on the other."},
+  p:"With more space, do not let your opponent trade his way out. Tie him down on one side, then play on the other."}]},
+{t:"Weak pawns and good trades",s:"Find a lasting target, and know what to swap",L:[
  {id:"weak",t:"Stop the pawn, then win it",s:"Rubinstein against Salwe, Łódź 1908",you:"w",S:[
   ["pos","r1r3k1/pq1n1ppp/2p1b3/3p4/N2Q4/4PPP1/PP3R1P/2R2BK1 w - - 1 21","This game is Peck's choice, to go with Gelfand's chapters on Rubinstein and pawns. You have White. Black's pawn on c6 has no pawn beside it to guard it, and the d5 pawn leans on it.","c6 d5"],
   ["q","What would Black most like to do with the c6 pawn?",["Push it to c5","Leave it on c6","Give it away"],0,"On c5 it would attack your queen, and it would no longer be a target. So the square in front of it, c5, is the one to control.","c6 c5"],
@@ -2705,8 +2740,7 @@ const BK_UNITS=[
   ["m","hxg3",""],
   ["f","hxg3","Take back.","With the h-pawn.","White resigned. If the f-pawn takes, Black's king takes back and then walks over to win the pawn on e4."]],
   p:"Trading pieces changes the game, so look at the pawns first. Trade when your king and pawns will be better in what is left."}]}];
-const lkRender=guided({p:'lk',v:'lasker',k:'lask',units:LK_UNITS});
-const bkRender=guided({p:'bk',v:'books',k:'books',units:BK_UNITS});
+const bookRender={lasker:guided({p:'lk',v:'lasker',k:'lask',units:LK_UNITS}),timman:guided({p:'ta',v:'timman',k:'books',units:BK_TIMMAN}),gelfand:guided({p:'ge',v:'gelfand',k:'books',units:BK_GELFAND})};
 
 window.addEventListener('hashchange',route);
 $('navSel').onchange=e=>{location.hash='#'+e.target.value};
