@@ -339,6 +339,7 @@ textarea.optxt{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;
 .lkintro{max-width:70ch;margin:0 0 14px}
 .lkunits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:22px 28px;margin-top:22px;align-items:start}
 .lkunits h3{margin:0}.lkunits section>p{margin:2px 0 10px;color:var(--mut);font-size:15px}
+.lkideas{margin-top:26px;max-width:80ch}.lkideas summary{cursor:pointer;font-weight:700;font-size:18px;padding:8px 0}.lkideas ol,.lkideas ul{margin:8px 0 16px;padding-left:28px;display:grid;gap:6px}.lkideas button{font:inherit;color:inherit;background:none;border:0;padding:4px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:left}
 .lkask{margin:0;padding-left:22px;display:grid;gap:8px;max-width:70ch}
 .lkch{display:grid;gap:8px;margin-top:6px}
 .lkch button{font:600 16px "Source Sans 3",sans-serif;text-align:left;min-height:44px;padding:9px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -354,9 +355,10 @@ textarea.optxt{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;
   <div id="b-lasker">
   <div id="lkPick">
     <h2>Learn to think with Edward Lasker</h2>
-    <p class="lkintro">Lasker's book <i>Chess Strategy</i> teaches a few principles you can use to judge any move, so you don't have to memorise lines. These lessons follow his order. You play the moves on the board, and each one tells you why.</p>
+    <p class="lkintro">Lasker's book <i>Chess Strategy</i> teaches a few principles you can use to judge any move, so you don't have to memorise lines. These lessons follow his order and cover the ideas he teaches. You play the moves on the board, and each one tells you why.</p>
     <div class="btns"><button class="b p" id="lkGo"></button><span class="lbl" id="lkCount"></span></div>
     <div class="lkunits" id="lkUnits"></div>
+    <details class="lkideas"><summary>The book's ideas, and which lesson teaches each</summary><div id="lkIdeas"></div></details>
     <h3>Five questions to ask before you move</h3>
     <ol class="lkask">
       <li>Can my target run away? If so, look for one that is pinned or blocked.</li>
@@ -366,7 +368,7 @@ textarea.optxt{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;
       <li>Does this move give my pieces more room, or less?</li>
     </ol>
     <h3>Read the book</h3>
-    <p class="lkintro">The lessons use Lasker's positions and games, explained in Peck's own words and checked with a modern chess engine. Where the engine disagrees with him, the lesson says so. The original text is on Project Gutenberg: <a href="https://www.gutenberg.org/files/5614/5614-h/5614-h.htm#chap02" target="_blank" rel="noopener" style="color:inherit">start at Chapter II</a>. Check that it is free to use in your country, because its free status there is for the United States.</p>
+    <p class="lkintro">The lessons use Lasker's positions and games, together with practice positions added by Peck. Everything is explained in Peck's own words and checked with a modern chess engine. Where the engine disagrees with him, the lesson says so. The original text is on Project Gutenberg: <a href="https://www.gutenberg.org/files/5614/5614-h/5614-h.htm#chap02" target="_blank" rel="noopener" style="color:inherit">start at Chapter II</a>. Check that it is free to use in your country, because its free status there is for the United States.</p>
     <p class="lkintro">The book writes moves the old way: e4 is P-K4, and Nf3 is Kt-KB3. Squares are named after the piece that starts on that column, and each side counts rows from its own end.</p>
     <label class="sw"><input type="checkbox" id="lkOld"> Show the book's way of writing next to each move</label>
   </div>
@@ -385,11 +387,12 @@ textarea.optxt{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;
   <div id="b-timman" hidden>
   <div id="taPick">
     <h2>Attack the king with Jan Timman</h2>
-    <p class="lkintro">Timman's book <i>On the Attack</i> looks at how modern masters attack. These lessons take its big ideas one at a time: when an attack is ready, how to open the way, and how to keep it going.</p>
+    <p class="lkintro">Timman's book <i>On the Attack</i> looks at how modern masters attack. These lessons follow the order of its ideas: when an attack is ready, how to open the way, how to bring every piece, and how to finish.</p>
     <div class="btns"><button class="b p" id="taGo"></button><span class="lbl" id="taCount"></span></div>
     <div class="lkunits" id="taUnits"></div>
+    <details class="lkideas"><summary>The book's ideas, and which lesson teaches each</summary><div id="taIdeas"></div></details>
     <h3>Where these come from</h3>
-    <p class="lkintro">The ideas follow <i>On the Attack</i> (New In Chess, 2006). The explanations are Peck's own, and nothing is quoted. The practice positions in the first two lessons and the game Short against Timman were added by Peck. The key moves were checked with a modern chess engine.</p>
+    <p class="lkintro">The ideas follow <i>On the Attack</i> (New In Chess, 2006). The explanations are Peck's own, and nothing is quoted. The games Short against Timman, Réti against Tartakower and Edward Lasker against Thomas were added by Peck, and so were the practice positions. Most of those say that they were made for Peck. The key moves were checked with a modern chess engine.</p>
     <p class="lkintro">Peck is not connected with the author or publisher. The book goes much deeper, so buy it if you enjoy these lessons.</p>
   </div>
   <div id="taView" class="lkview" hidden>
@@ -407,11 +410,12 @@ textarea.optxt{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;
   <div id="b-gelfand" hidden>
   <div id="gePick">
     <h2>Grow small advantages with Boris Gelfand</h2>
-    <p class="lkintro">Gelfand's book <i>Positional Decision Making in Chess</i> is about positions where nothing is hanging and you still have to choose. These lessons cover space, weak pawns, sleeping pieces and good trades.</p>
+    <p class="lkintro">Gelfand's book <i>Positional Decision Making in Chess</i> is about positions where nothing is hanging and you still have to choose. These lessons follow the order of its ideas: small steps, stopping plans, space, pawns, and good trades.</p>
     <div class="btns"><button class="b p" id="geGo"></button><span class="lbl" id="geCount"></span></div>
     <div class="lkunits" id="geUnits"></div>
+    <details class="lkideas"><summary>The book's ideas, and which lesson teaches each</summary><div id="geIdeas"></div></details>
     <h3>Where these come from</h3>
-    <p class="lkintro">The ideas follow <i>Positional Decision Making in Chess</i> (Quality Chess, 2015, with Jacob Aagaard). The explanations are Peck's own, and nothing is quoted. The position in the first lesson and the game Rubinstein against Salwe were added by Peck. The key moves were checked with a modern chess engine.</p>
+    <p class="lkintro">The ideas follow <i>Positional Decision Making in Chess</i> (Quality Chess, 2015, with Jacob Aagaard). The explanations are Peck's own, and nothing is quoted. The game Rubinstein against Salwe and the practice positions were added by Peck. The key moves were checked with a modern chess engine.</p>
     <p class="lkintro">Peck is not connected with the author or publisher. The book goes much deeper, so buy it if you enjoy these lessons.</p>
   </div>
   <div id="geView" class="lkview" hidden>
@@ -2058,6 +2062,21 @@ const LK_UNITS=[
   ["m","Nxe4","Black takes back, and the new knight is pinned in the same way."],
   ["f","Re1","Pin it again.","The other rook takes the first one's place.","The knight is attacked by the rook and the knight on c3, and it cannot move. White wins it, and has two pieces for a rook and a pawn. The free pawn was not free.","c3e4"]],
   p:"A pinned piece cannot run away, so ask how many more attackers you can bring to it."}]},
+{t:"What pieces are worth",s:"Prices, and when they change",L:[
+ {id:"worth",t:"What the pieces are worth",s:"Two small pieces or a rook and a pawn?",you:"w",S:[
+  ["pos","r1bq1rk1/ppp2ppp/2np1n2/2b1p1N1/2B1P3/2NP4/PPP2PPP/R1BQ1RK1 w - - 0 1","This position was made for Peck. White can take twice on f7 and win a rook and a pawn for a bishop and a knight. A rough price list: pawn 1, knight 3, bishop 3, rook 5, queen 9.","g5 c4 f7"],
+  ["q","Is that a good trade for White?",["Yes, a rook is a big piece","No, the two small pieces are worth more"],1,"By the list it is six points for six. In practice two pieces can gang up on a target and a lone rook cannot, so early in the game you want the two pieces. White has also used up his only developed attackers.","f7 g5 c4"],
+  ["pos","3r2k1/5ppp/3r4/8/4N3/8/5PPP/3R2K1 w - - 0 1","Now a different choice, also made for Peck. You can take the rook on d6 with your knight or with your rook.","d6 e4 d1"],
+  ["f","Nxd6","Which piece should take?","Use the cheaper one first.","The rule of thumb: capture with the piece that is worth least. If Black takes back, your rook takes again. The rook could also have taken first here.","d1d6"]],
+  p:"Know the prices, but remember that they change with the position. Early on, two small pieces usually beat a rook and a pawn."},
+ {id:"bish",t:"What bishops do well",s:"Long lines, and a knight with nowhere to go",you:"w",S:[
+  ["pos","6k1/5ppp/8/n7/8/5B2/PP3PPP/6K1 w - - 0 1","This position was made for Peck. A bishop works from far away. A knight has to come close, and at the edge it has very few squares.","f3 a5"],
+  ["q","The knight on a5 can jump to four squares. Which bishop square covers all of them?",["d5","e4","g4"],0,"From d5 the bishop covers b3, c4, c6 and b7. A bishop three squares away on the same row shuts a knight at the edge in completely.","d5 b3 c4 c6 b7"],
+  ["f","Bd5","Shut the knight in.","The square from the question.","The knight cannot move without being taken.","b2b3 b2b4 f3e4 g1f1"],
+  ["m","Kf8","Black's king is too far away to help."],
+  ["f","b4","Collect it.","Attack the knight with a pawn.","The knight has no safe square. This is why an open board suits bishops.","f2f4 a2a4 g1f1 a2a3"],
+  ["q","Why are two bishops together better than one bishop counted twice?",["They move faster","Between them they cover both colours"],1,"One bishop never sees half of the board. Two have no such gap, so on an open board they are often stronger than two knights."]],
+  p:"Open lines help bishops, and knights need safe squares near the middle. Think about which you have before you open or close the game."}]},
 {t:"The opening",s:"Develop fast and never waste a move",L:[
  {id:"lostmove",t:"What a lost move costs",s:"Two small pawn moves lose the game",you:"b",S:[
   ["pos","START","In the opening each move should help a piece come out. Lasker calls anything else a lost move."],
@@ -2123,6 +2142,16 @@ const LK_UNITS=[
   ["m","Nxb8","Forced."],
   ["f","Rd8#","Mate in one.","The rook runs up the d-file.","Checkmate with a rook and a bishop. Black still has a queen and a spare rook, and neither could help."]],
   p:"A few pieces in play are worth more than many still at home. One lost move often forces another."},
+ {id:"efile",t:"The king on an open file",s:"Why you castle before you grab",you:"w",S:[
+  ["pos","START","Both sides copy each other here, and Black takes a pawn one move too soon."],
+  ["m","e4",""],["m","e5",""],["m","Nf3",""],["m","Nf6","Black attacks your pawn instead of guarding his own."],
+  ["f","Nxe5","Take what is offered.","The e5 pawn has no guard.","You win a pawn for the moment.","d2d4 b1c3"],
+  ["m","Nxe4","Black copies you. First he should have chased your knight with ...d6."],
+  ["f","Qe2","Both e-pawns are gone. What does that open?","Put your queen on the file of Black's king.","You attack the knight on e4, and behind your own knight there is a straight line to the Black king.","d2d4"],
+  ["m","Nf6","The knight runs. That is the mistake."],
+  ["f","Nc6+","Win something big.","Move your knight away from the file, and attack the queen as well.","The knight move uncovers a check from your queen. Black must deal with the check, and you take the queen."],
+  ["q","What would have kept the Black king safe?",["Castling early","More pawn moves"],0,"Open files in the middle lead to uncastled kings. When the centre opens, castle first and collect pawns later."]],
+  p:"When the e-file or d-file opens, a king in the middle is in danger. Castle, or keep the file closed until you can."},
  {id:"d5",t:"Black's freeing move: ...d5",s:"One idea that answers many openings",you:"b",S:[
   ["pos","START","After 1. e4 e5, many White openings begin with an early d4. You could memorise an answer to each. Lasker gives you one idea for all of them: get your own d-pawn to d5 when you can."],
   ["m","e4","First, the Danish Gambit."],
@@ -2164,8 +2193,83 @@ const LK_UNITS=[
   ["f","Qxd5","Now take the pawn.","Use the queen.","She stands well in the middle and attacks a2, and nothing can easily chase her away. White took the centre pawn but did not get the centre.","g8f6"],
   ["say","That is Lasker's idea, and it is a good one: what matters is which pieces control the centre, not only whose pawn is there."],
   ["say","The book is over a century old, though. Lasker thought Black was doing well here. A modern engine slightly prefers White, who has two bishops and can build a new centre with e3 and Nf3. So keep the idea, but do not choose 2...Bf5 because of it. The usual moves are 2...e6 and 2...c6."]],
-  p:"Judge the centre by the pieces that control it. And treat the book's exact opening moves with care: the ideas have lasted better."}]},
+  p:"Judge the centre by the pieces that control it. And treat the book's exact opening moves with care: the ideas have lasted better."},
+ {id:"gambit",t:"When a pawn is offered early",s:"The King's Gambit, and a calm answer",you:"b",S:[
+  ["pos","START","White sometimes offers a pawn to pull your centre pawn away. Taking it is not wrong, but keeping it takes hard, exact play. Lasker tells beginners to look for easy development instead."],
+  ["m","e4",""],["m","e5",""],["m","f4","The King's Gambit."],
+  ["q","White has made a pawn move that develops nothing. Does he really threaten your e5 pawn yet?",["Yes","No, because taking it lets your queen in"],1,"If White takes on e5, your queen gives check on h4, and White is in trouble. So you have a free move.","f4 e5 h4 e1"],
+  ["f","Bc5","Use the free move.","Bring out a bishop to a square that also stops White castling.","The bishop looks at g1, so White cannot castle for a while. A modern engine would take the pawn, but this is the simple road.","e5f4 d7d5 g8f6 b8c6 d7d6 c7c6"],
+  ["m","Nf3","Now White does threaten your pawn."],
+  ["f","d6","Hold the centre.","Guard e5 with a pawn.","Your bishop is already outside, so this pawn does not shut it in.","d7d5"],
+  ["m","c3","White prepares d4."],
+  ["f","Nf6","Keep developing.","Bring a knight out and attack something.","The knight attacks e4. You have easy moves, a sound centre and no worries.","c5b6 b8c6 f7f5 c8g4"]],
+  p:"You do not have to accept every gift. When a pawn is offered in the opening, first ask whether a simple developing move is just as good."},
+ {id:"ruy",t:"Keep the centre pawn, or give it up?",s:"The Spanish opening as an example",you:"w",S:[
+  ["pos","START","In the Spanish opening White presses on Black's e5 pawn without taking it. Black has to choose: hold the pawn, or let it go and use the open lines."],
+  ["m","e4",""],["m","e5",""],["m","Nf3",""],["m","Nc6",""],
+  ["f","Bb5","Do not attack e5 again. Go for its guard.","Which bishop move attacks the knight on c6?","The knight guards e5, so pressure on the knight is pressure on the pawn.","f1c4 b1c3 d2d4 g2g3 h2h3"],
+  ["m","a6",""],
+  ["f","Ba4","Keep the pressure.","Step back on the same line.","The bishop still looks at c6.","b5c6"],
+  ["m","Nf6",""],
+  ["f","O-O","You could guard e4. What is better?","Get the king safe and trust the open file.","If Black takes on e4, the file opens and your rook comes to e1 with pressure. White wins the pawn back.","d2d3 b1c3 d2d4 a4c6"],
+  ["m","Be7","Black closes the e-file and chooses to hold the centre."],
+  ["f","Re1","Now guard the pawn with a useful piece.","Use the rook.","The threat to take on c6 and then on e5 is real now.","d2d3 b1c3 a4c6 d1e2"],
+  ["m","b5",""],["m","Bb3","The bishop finds a new line, toward f7."],["m","d6","Now e5 is firmly held."],
+  ["f","c3","Prepare your own centre.","Support a later d4 with a pawn.","The pawn helps d4, and it also gives the bishop a way back to c2.","a2a4 a2a3"],
+  ["m","O-O",""],
+  ["q","What does each choice give Black?",["Holding e5 keeps a solid but tighter game. Giving it up brings open lines","There is no difference"],0,"There is no free lunch. A held centre costs space. A centre given up must be paid for with active pieces. Pick one plan and follow it."]],
+  p:"Attack a pawn by attacking its guard. And if you give up your centre pawn, make sure your pieces get open lines for it."},
+ {id:"chain",t:"Hit the chain at its base",s:"The French opening, from Black's side",you:"b",S:[
+  ["pos","START","Sometimes the centre does not open. The pawns lock together like a chain, and you need another way in."],
+  ["m","e4",""],["m","e6",""],["m","d4",""],["m","d5",""],["m","e5","White closes the centre and takes space. The pawn on e5 is held up by the pawn on d4."],
+  ["q","Where should Black attack a chain like this?",["At the front, on e5","At the back, on d4"],1,"If the back pawn falls or has to move, the front one loses its support. Later on ...f6 can hit the front as well.","d4 e5"],
+  ["f","c5","Attack the base.","Which pawn can hit d4 at once?","You also open the c-file for a rook one day.","c8d7 g8e7 g8h6 h7h6 a7a6"],
+  ["m","c3","White props up the base."],
+  ["f","Nc6","Add an attacker.","Develop a knight toward d4.","A developing move with a purpose.","c8d7 d8b6 g8e7 g8h6 c5d4"],
+  ["m","Nf3",""],
+  ["f","Qb6","And one more.","The queen can hit d4 and b2 from one square.","White is busy guarding. Your light-squared bishop is stuck behind e6 for now. That is the price Black pays in this opening.","g8e7 c8d7 c5d4 d8c7"]],
+  p:"When pawns lock, look for the pawn at the bottom of the chain and attack that one."},
+ {id:"rooks",t:"Plan a road for your rooks",s:"Why the c-pawn goes before the knight",you:"w",S:[
+  ["pos","START","After 1. e4 the middle often opens by itself. After 1. d4 it often stays shut. So ask early: which file will my rooks use?"],
+  ["m","d4",""],["m","d5",""],
+  ["f","c4","Attack the centre and prepare a file.","Push the pawn beside your d-pawn.","If pawns are traded on d5 or c4, the c-file opens. A knight on c3 now would have blocked this pawn.","g1f3 e2e3 c1f4 c2c3 g2g3"],
+  ["m","e6","Black holds the centre, but shuts in his bishop on c8."],
+  ["f","Nc3","Now the knight.","Behind the c-pawn, not in front of it.","It adds to the pressure on d5.","g1f3 c4d5 e2e3 d1c2 g2g3"],
+  ["m","Nf6",""],
+  ["f","Bg5","Bring this bishop out before you play e3.","Pin the knight.","Your bishop gets outside the pawns. Black's did not. That small difference can last a long time.","c4d5 g1f3 e2e3 c1f4"],
+  ["m","Be7",""],["m","e3",""],["m","O-O",""],["m","Nf3",""],["m","Nbd7",""],
+  ["f","Rc1","Put the rook where the road will open.","The c-file.","The file is still closed, but the rook is already waiting.","d1c2 d1b3 c4d5 f1e2 f1d3 a2a3 g5h4"]],
+  p:"Before you finish developing, decide which file can open, and make room for your rooks there."},
+ {id:"cling",t:"Do not cling to a pawn",s:"How holding on loses a piece",you:"w",S:[
+  ["pos","START","In the Queen's Gambit White offers a pawn on c4. Black may take it, but trying to keep it goes wrong."],
+  ["m","d4",""],["m","d5",""],["m","c4",""],["m","dxc4","Taking is fine, if Black is ready to give the pawn back."],
+  ["f","e3","Open your bishop's line to c4.","A small pawn move.","The bishop on f1 now attacks the pawn.","e2e4 g1f3 b1c3 d1a4"],
+  ["m","b5","Black holds on. This starts the trouble."],
+  ["f","a4","Undermine the guard.","Hit b5 with a pawn.","If b5 falls, c4 falls too."],
+  ["m","c6","Black props it up again."],
+  ["f","axb5","Take.","Open the a-file.","Watch the long diagonal toward a8."],
+  ["m","cxb5",""],
+  ["f","Qf3","And now?","Look at the rook in the corner.","The queen attacks a8 along the empty diagonal. Black can only save the rook by giving up a piece."]],
+  p:"If a pawn needs more and more moves to guard, let it go. Use the time to develop."}]},
 {t:"The endgame",s:"Know which endings are won",L:[
+ {id:"ahead",t:"Ahead? Trade pieces",s:"How a small lead becomes a win",you:"w",S:[
+  ["pos","6k1/5ppp/8/3r4/8/3R1N2/5PPP/6K1 w - - 0 1","This position was made for Peck. You have an extra knight, and the pawns are level.","f3 d3 d5"],
+  ["q","You are ahead. What do you want to trade?",["Pieces","Pawns"],0,"With fewer pieces on the board, your extra one counts for more and your opponent has less to make trouble with. Keep the pawns, because one of them has to become a queen."],
+  ["f","Rxd5","So do it.","Take the rook.","Black does not even take back here. In general, an even trade of rooks would be welcome too.","d3e3 d3d4 d3d2"]],
+  p:"When you are ahead, trade pieces and keep pawns. When you are behind, do the opposite."},
+ {id:"rmate",t:"Mate with king and rook",s:"The waiting move",you:"w",S:[
+  ["pos","2k5/8/3K4/8/8/8/8/R7 w - - 0 1","To mate with a rook you need your king too. Together they push the other king to the edge. This is the last step.","c8 d6 a1"],
+  ["q","When does the rook give mate at the edge?",["When the kings stand opposite each other","When the rook is next to the king"],0,"Your king then covers the three squares in front, and the rook covers the whole edge row."],
+  ["f","Rb1","The kings are not opposite yet. Make a move that leaves Black only one step.","Take away the b-file.","This is a waiting move. Black has to step to d8, right in front of your king."],
+  ["m","Kd8","Forced."],
+  ["f","Rb8#","Now.","Give check on the edge row.","Checkmate. A queen does the same job even faster. Just be careful not to leave the king without a move when it is not in check."]],
+  p:"Drive the king to the edge, bring your own king opposite it, and use a waiting move with the rook when you need one."},
+ {id:"corner",t:"Corners matter",s:"Bishop endings and the colour of a corner",you:"w",S:[
+  ["pos","k7/8/NK6/5B2/8/8/8/8 w - - 0 1","Mate with a bishop and a knight is hard, and you will rarely need it. But it teaches something useful: the corner has to be the right colour.","a8 f5"],
+  ["f","Be4#","Finish it.","Use the bishop on the long diagonal.","Checkmate. It works because a8 is a light square and your bishop runs on light squares."],
+  ["q","Where should a lone king run against a bishop and a knight?",["To a corner the bishop cannot reach","To the corner of the bishop's colour"],0,"The bishop can never check it there, so the other side has to drive it out again."],
+  ["q","A king and a bishop defend against a king and a rook. Which corner is safe?",["One of the same colour as the bishop","One of the other colour"],1,"In that corner, the bishop can step in between when the rook gives check, and the rook cannot win if the defender is careful. In the other corner the king and bishop get in each other's way."]],
+  p:"In endings with bishops, always check the colour of the corner before you run to it or drive a king into it."},
  {id:"oppdraw",t:"The opposition: save a draw",s:"King against king and pawn",you:"b",S:[
   ["pos","8/3k4/3P4/4K3/8/8/8/8 b - - 0 1","Two kings stand in opposition when they face each other with one square between them. The one who does not have to move has the advantage. White's pawn has reached the sixth row, and you have Black.","d7 e5"],
   ["q","The king has to step back. Which square saves the game?",["c8","d8","e8"],1,"Go straight back, in front of the pawn. Then, whichever side the White king comes up, you can step opposite it.","d8"],
@@ -2226,6 +2330,22 @@ const LK_UNITS=[
   ["m","a7","White's own pawn takes away the last free square."],
   ["f","Kc8","What happens now?","Step back and look at White's moves.","White has no legal move. Stalemate, a draw."]],
   p:"With only an edge pawn, the stronger side cannot win if the other king gets to the corner. Remember this before you trade into it."},
+ {id:"race",t:"Count the race",s:"Can the king catch the pawn?",you:"w",S:[
+  ["pos","8/8/8/7P/8/1k6/8/7K w - - 0 1","This position was made for Peck. Your pawn wants to become a queen, and your king cannot help. Do not guess. Count.","h5 h8 b3"],
+  ["q","How many moves does the pawn need to reach h8?",["Two","Three","Four"],1,"h6, h7, h8. Three moves.","h6 h7 h8"],
+  ["q","Can the king on b3 get to h8 or g7 in that time?",["Yes","No"],1,"It has six columns to cross and gets two or three steps. A quick way to see it: draw a square from the pawn to the last row. If the king cannot step into that square, it is too late.","h5 e5 e8 h8"],
+  ["f","h6","Then go.","Push.","No need for anything clever.","h1g1 h1g2 h1h2"],
+  ["m","Kc4",""],
+  ["f","h7","Keep going.","One more.","The pawn queens next move. If both sides have a racing pawn, count both the same way, and check who queens with check.","h1g1 h1g2 h1h2"]],
+  p:"When a pawn runs, count its moves and the king's moves. In pawn endings you can always know the answer."},
+ {id:"brk",t:"Three against three",s:"A pawn break that wins by itself",you:"w",S:[
+  ["pos","8/ppp3k1/8/PPP5/8/8/6K1/8 w - - 0 1","An old and famous pattern. Three pawns face three pawns, and both kings are far away. Your pawns are further forward.","a5 b5 c5"],
+  ["f","b6","Break through.","Start with the middle pawn.","Whichever way Black takes, another pawn gets free."],
+  ["m","axb6",""],
+  ["f","c6","Offer a second one.","The pawn on the side Black did not take from.","Now the b-pawn is pulled away from the path."],
+  ["m","bxc6",""],
+  ["f","a6","And run.","The a-file is empty.","You gave up two pawns, and the third one cannot be stopped."]],
+  p:"Pawns close to the last row can break through against equal numbers. Look for it before you settle for a draw, and watch for it against you."},
  {id:"distant",t:"The far-off passed pawn",s:"Use it as bait",you:"w",S:[
   ["pos","8/8/2p2k2/2P5/6P1/4K3/8/8 w - - 0 1","You have an extra pawn on the g-file, far from the others. You may never need to queen it. The threat is enough.","g4 c6"],
   ["f","Ke4","Bring your king to the middle.","The king is a strong piece in the endgame.","You are heading for the c6 pawn.","e3f4 e3d4 e3f3"],
@@ -2237,7 +2357,54 @@ const LK_UNITS=[
   ["f","Kd6","Now go for the real target.","Head for c6.","Black is tied to the g-pawn, so your king wins the c-pawn and your own c-pawn queens.","e5f4 e5f5 e5e4"],
   ["pos","7k/7p/p7/1p6/1P6/P7/5P2/7K b - - 0 1","The pawns are level here. You have White.","a6 h7 f2"],
   ["q","Black's spare pawn is on the h-file, White's is on the f-file. Who is better?",["White","Black","Equal"],1,"The h-pawn is further from the queenside pawns. While the White king goes to capture it, Black's king captures the f-pawn and is two columns closer to the remaining pawns."]],
-  p:"Trade down when it leaves you with a passed pawn far from the other pawns. Your opponent's king must go after it, and yours goes the other way."}]},
+  p:"Trade down when it leaves you with a passed pawn far from the other pawns. Your opponent's king must go after it, and yours goes the other way."},
+ {id:"kingup",t:"Bring the king to the middle",s:"In the ending the king is a fighter",you:"w",S:[
+  ["pos","6k1/pp6/8/8/8/8/PP3K2/8 w - - 0 1","This position was made for Peck. The pawns are the same on both sides. With the queens gone, nobody can mate your king easily.","f2 g8"],
+  ["f","Ke3","What is your most useful move?","Walk toward the centre.","From the middle a king can go to either side. At the edge it is always late.","f2f3 f2e2 b2b4 a2a3 f2e1"],
+  ["m","Kf7","Black does the same."],
+  ["f","Kd4","Keep going.","One more step toward the pawns.","You get there first. Against best play this is still a draw, but Black is the one who has to be careful.","e3e4 e3d3 a2a4 b2b4 a2a3 e3f4 e3f3"],
+  ["q","Both kings are ready. What often decides it now?",["Who still has spare pawn moves","Who has the bigger king"],0,"When the kings block each other, the side that has to move must give way. Save your pawn moves for that moment."]],
+  p:"As soon as the queens are off, ask whether your king can walk to the centre."},
+ {id:"crippled",t:"Extra pawns that do not count",s:"Doubled pawns in the ending",you:"b",S:[
+  ["pos","8/ppp1kppp/8/8/8/2P5/PPP2KPP/8 w - - 0 1","This position was made for Peck. Each side has six pawns. On the queen's side White has four against three, but two of them are doubled.","c2 c3"],
+  ["q","Can White make a passed pawn out of the four against three?",["Yes, easily","Not if Black plays carefully"],1,"To make a passed pawn you trade until one is left over. The doubled pawns stand in each other's way, so three healthy pawns can hold all four.","a2 b2 c2 c3 a7 b7 c7"],
+  ["q","And Black, on the other side?",["Three against two makes a passed pawn","Nothing happens there"],0,"So Black is really playing with an extra pawn, although the numbers are level. The engine agrees that Black is clearly better.","f7 g7 h7 g2 h2"],
+  ["q","Are doubled pawns always bad?",["Yes","No, a pawn next to them can make up for it, and so can an open file"],1,"They are worst when they stand alone or when they are your only majority. In the middlegame the open file beside them may be worth more."]],
+  p:"Do not only count pawns. Ask which side can make a passed pawn."},
+ {id:"minor",t:"Which pieces are left?",s:"An extra pawn with bishops and knights",you:"w",S:[
+  ["pos","8/8/4kb2/8/4PK2/8/2B5/8 w - - 0 1","This position was made for Peck. You have an extra pawn. Your bishop runs on light squares, Black's on dark ones.","c2 f6 e4"],
+  ["q","Can you win this?",["Yes, an extra pawn wins","No, it is a draw"],1,"Your bishop can never fight for the dark squares. Black puts his king or bishop on one in front of the pawn and stays there.","e5 e7"],
+  ["q","And if both bishops ran on the same colour?",["Then the extra pawn has much better chances","No difference"],0,"You could then drive away or trade the defending bishop. After the trade you have a pawn ending with a pawn more."],
+  ["q","What about knights?",["Like an ending with pawns only: an extra pawn often wins","Always a draw"],0,"A knight is bad at stopping a pawn that is far away, near the edge above all. It has to stay close, and then it cannot help anywhere else."]],
+  p:"Opposite-coloured bishops help the defender. Same-coloured bishops or knights help the side with the extra pawn. Think of it before you trade."},
+ {id:"behind",t:"Rooks belong behind passed pawns",s:"The active rook and the tied one",you:"w",S:[
+  ["pos","8/5pk1/6p1/P6p/7P/1r4P1/5PK1/3R4 w - - 0 1","This position was made for Peck. You have a passed pawn on the a-file. An extra pawn in a rook ending often is not enough, so the place of the rook matters.","a5 d1"],
+  ["f","Ra1","Where does your rook belong?","Behind the pawn.","With each step the pawn takes, your rook gets more room. A rook in front of the pawn gets less."],
+  ["m","Rb7",""],
+  ["f","a6","Push.","The rook supports it from behind.","Black has to block.","g2f3 a1a2 f2f4 a1a3 a1a4"],
+  ["m","Ra7","The rook is stuck in front of the pawn now."],
+  ["q","What should White do next?",["Bring the king over to help the pawn","Push pawns near the king"],0,"Black's rook is tied to the pawn. Your king walks over, and Black has to give up the rook for the pawn or lose pawns on the other side.","g2 a6 a7"]],
+  p:"Put your rook behind the passed pawn, your own or your opponent's. Then use the king."},
+ {id:"philidor",t:"Save a rook ending",s:"A pawn down, and still a draw",you:"b",S:[
+  ["pos","4k3/7R/8/3KP3/8/8/8/r7 b - - 0 1","You are a pawn down with rooks on the board. If your king stands in front of the pawn, you can hold. Every player should know this one.","e8 e5"],
+  ["f","Ra6","First, keep the White king back.","Put the rook on the row in front of the pawn.","The White king cannot step onto the sixth row to hide there.","a1b1 e8f8 a1a2 a1a5 e8d8 a1a3 a1a4"],
+  ["m","e6","The pawn moves up. Now the king has no shelter in front of it."],
+  ["f","Ra1","Change plans.","Go far away, behind.","From far off you can give check after check.","a6a3 a6a5 a6a2 a6b6 e8f8"],
+  ["m","Kd6",""],
+  ["f","Rd1+","Use it.","Check.","The king has nowhere to hide from the checks, so it is a draw.","a1a6"],
+  ["q","What if your king were cut off from the pawn's path?",["Still an easy draw","Then the pawn usually wins"],1,"So the first rule in these endings is to get the king in front of the pawn."]],
+  p:"King in front of the pawn, rook on the row ahead of it. When the pawn steps forward, check from far behind."},
+ {id:"qpawn",t:"Queen against a pawn",s:"One step from becoming a queen",you:"w",S:[
+  ["pos","8/1K6/8/8/4Q3/8/3p4/2k5 w - - 0 1","Black is one step from a new queen. Your king is far away, but you can win. The trick is to force the Black king in front of its own pawn.","d2 c1 d1"],
+  ["f","Qc4+","Start with a check.","Use the c-file.","The queen comes closer with every check.","e4e3 e4f4 e4c6"],
+  ["m","Kb2",""],
+  ["f","Qd3","Threaten the pawn.","Stand next to it, from behind.","Black has to come back to guard it.","c4a4 c4b4 c4b5 c4d4 c4f1 c4e2"],
+  ["m","Kc1",""],
+  ["f","Qc3+","Now force him.","Check from the c-file.","If the king goes to b1, you take the pawn. So he has to step in front of it.","d3c4 d3a3 d3e3"],
+  ["m","Kd1","The pawn is blocked by its own king."],
+  ["f","Kc6","You have won a free move. Use it.","Bring your king one step nearer.","Repeat this until your king arrives, and then you win the pawn or give mate.","c3c4 b7b6 c3d3 c3e3"],
+  ["q","Against which pawns does this fail?",["Pawns on the a-, c-, f- and h-files","Pawns on the d- and e-files"],0,"With those pawns the defender has a stalemate trick. If your king is far away, it is usually a draw."]],
+  p:"Check until the king blocks its own pawn, then bring your king one step closer. Repeat."}]},
 {t:"The middlegame",s:"Choose a target, then bring your pieces",L:[
  {id:"target",t:"Attack what cannot move away",s:"Choosing a target",you:"w",S:[
   ["pos","r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 1","Many beginners play a3 and b4 here, to chase the bishop from c5. Lasker counts the moves.","c5"],
@@ -2276,6 +2443,14 @@ const LK_UNITS=[
   ["m","Kh1",""],
   ["say","Teichmann now took on f2 with the bishop, and White resigned. A modern engine finds that White could still have fought on with Bxf7+ and then Bf4. It prefers ...Qh3+ again, and then castling to bring a rook over. Either way, one small pawn move gave Black the target."]],
   p:"Every pawn move leaves squares behind that the pawn no longer guards. Near your king, move a pawn only for a good reason, and keep enough pieces close by."},
+ {id:"holes",t:"Holes left by a pawn move",s:"The squares next to a pawn on g6",you:"w",S:[
+  ["pos","r3r1k1/pppq1p1p/2np2p1/8/4N3/2P5/PP1Q1PPP/4RRK1 w - - 0 1","This position was made for Peck. Black has moved the g-pawn, and the bishop that could guard the dark squares has been traded.","g6 f6 h6"],
+  ["q","Which squares did the pawn on g7 guard before it moved?",["f6 and h6","f5 and h5"],0,"Now no pawn guards them. With a bishop on g7 that would be fine. Without one they are holes.","f6 h6"],
+  ["f","Nf6+","Use a hole.","Your knight can reach one with check.","The knight attacks the king, the queen and a rook all at once. No pawn can take it.","d2f4 d2g5 d2h6"],
+  ["m","Kg7",""],
+  ["f","Nxd7","Collect.","Take the biggest piece.","One pawn move, one lost bishop, and the whole position falls.","e1e8 d2f4"],
+  ["q","You have moved your g-pawn. Which piece should you keep?",["The bishop that runs on the weak squares","Any knight"],0,"That bishop fills the holes. If your opponent offers to trade it, think twice."]],
+  p:"A pawn move cannot be taken back. Look at the two squares it stops guarding, and keep a piece that can cover them."},
  {id:"burn",t:"Opening a file to the king",s:"Marshall against Burn, Ostend 1907",you:"w",S:[
   ["pos","r1bq1rk1/pppnppbp/3p1np1/8/3P1B2/3BPN2/PPPN1PPP/R2QK2R w KQ - 0 1","Black's queenside pieces are not out, so they cannot help the king. And the pawn on g6 gives White something to hit. You are Marshall, and you have not castled yet, so your rook is still on h1.","g6 h1"],
   ["f","h4","How can the rook on h1 join the attack?","Push the pawn in front of it.","You mean to push on to h5 and open the h-file.","h2h3 e1g1 c2c3 f4g5"],
@@ -2306,6 +2481,11 @@ const LK_UNITS=[
   ["m","Ke4",""],
   ["f","O-O-O","A quiet move finishes it.","Your last rook is still at home.","You threaten mate, and Black cannot stop it. Castling in the middle of an attack is just another way to bring up a piece.","a1d1 h5f3 h5f7"]],
   p:"An attack on the king works when you can bring more pieces to it than your opponent can bring to defend. Marshall counted that first."},
+ {id:"comp",t:"Something for the broken pawns",s:"The open file next to doubled pawns",you:"w",S:[
+  ["pos","r4rk1/ppp2ppp/3q4/3p4/3P4/2PQPP2/PP3P1P/2KR3R w - - 0 1","This position was made for Peck. Your pawns on f2 and f3 are doubled. In an ending that is a weakness. But look at what you got for it.","f2 f3 g1 g8"],
+  ["f","Rdg1","Use what you have.","Which file is open for your rooks?","The g-file leads straight to the Black king. The rook on h1 can support it, or push the h-pawn.","h2h4 c1b1 h1g1 d3f5 f3f4"],
+  ["q","Black offers to trade queens and rooks. Do you want that?",["Yes","Not now"],1,"Your open file is good while there are pieces to use it. After trades only the weak pawns are left. So play for the attack, and avoid the ending."]],
+  p:"Doubled pawns come with an open file. Use the file while the pieces are on, because the weakness gets worse as they go."},
  {id:"file",t:"Take the open file first",s:"From one of Lasker's own games, Paris 1914",you:"b",S:[
   ["pos","r1b2rk1/p1p2ppp/2p5/8/8/5B2/P1P2PPP/R4RK1 b - - 0 1","You are Lasker, with Black. White threatens to take the c6 pawn. The pawns on both sides are broken, and the b-file is open.","c6 b8"],
   ["q","What should Black do about the c6 pawn?",["Guard it with the bishop","Let it go and take the b-file"],1,"A bishop that has to guard a pawn is hardly better than a pawn. The open file is worth more."],
@@ -2316,7 +2496,21 @@ const LK_UNITS=[
   ["f","Be6","Develop with a threat.","Aim at the a2 pawn.","The bishop attacks a2, and it also keeps White's rooks out of d7.","f8e8 c8d7 c8g4"],
   ["m","a3",""],
   ["f","Rfb8","Make the file yours for good.","Bring the other rook.","White's pieces are tied to their pawns. Lasker later won a pawn this way, which was enough to win the ending.","g7g6 c7c5 f8d8"]],
-  p:"Rooks belong on open files. The first side to take one can attack pawns from the side and tie the other pieces down."}]}];
+  p:"Rooks belong on open files. The first side to take one can attack pawns from the side and tie the other pieces down."},
+ {id:"backrow",t:"Give your king a window",s:"The back row",you:"w",S:[
+  ["pos","2qr2k1/5ppp/8/3Q4/8/8/5PPP/3R2K1 w - - 0 1","This position was made for Peck. Black's king is safe behind three pawns. Too safe: he has no way out.","g8 f7 g7 h7"],
+  ["f","Qxd8+","Use it.","Give up the queen on the back row.","The queen for a rook, but only for one move."],
+  ["m","Qxd8",""],
+  ["f","Rxd8#","Finish.","The rook takes over.","Checkmate on the back row. The three pawns were the king's prison."],
+  ["q","How could Black have prevented all this, one quiet move earlier?",["By pushing the h-pawn one step","By bringing the king to f8"],0,"One small pawn move gives the king a way out. Do it when you have time, before your rooks leave the back row.","h6 h7"]],
+  p:"Before your last rook leaves the back row, ask whether your king has a way out."},
+ {id:"flank",t:"Answer an attack in the centre",s:"When the pawns come at your king",you:"b",S:[
+  ["pos","r1bq1rk1/pp2bppp/2np1n2/4p3/4P1P1/1NN1BP2/PPP4P/R2QKB1R b KQ - 0 1","This position was made for Peck. White wants to push his pawns at your king, and his own king is still in the middle.","g4 g8 e1"],
+  ["q","What is the best answer to an attack on the side of the board?",["Move the pawns in front of my king","Hit back in the centre"],1,"Moving the pawns near your king gives White something to grab. If the centre opens, his king is in more danger than yours.","d5 e4"],
+  ["f","d5","Do it.","Push the d-pawn.","White's knights and king are not ready for an open middle. This works because your pieces support it. If the centre were locked, White would be free to attack.","a7a5 c8e6"],
+  ["m","exd5",""],
+  ["f","Nb4","Do not hurry to take back.","The pawn attacks your knight. Move it forward.","The knight hits c2 and joins the fight for d5. White now has to look after his own king. Taking on d5 at once would lose material."]],
+  p:"Before you attack on the side, make sure the centre is safe. If someone attacks you there, look at the centre first."}]}];
 /* The lesson player. cfg: p = id prefix, v = book name, k = key in the saved data, units = the lessons. Returns the render function. */
 function guided(cfg){if(!D[cfg.k])D[cfg.k]={done:{},old:false};
 const LK={l:null,sel:-1,drag:null,bad:-1};
@@ -2346,7 +2540,8 @@ function lkRender(){if(view!=='books'||book!==cfg.v)return;const L=LK.l;$(cfg.p+
   if(!L){const n=LKL.filter(l=>D[cfg.k].done[l.id]).length,nx=LKL.find(l=>!D[cfg.k].done[l.id]);
     $(cfg.p+'Go').textContent=nx?(n?'Continue: ':'Start: ')+nx.t:'Start again from the first lesson';$(cfg.p+'Count').textContent=n+' of '+LKL.length+' lessons done';if($(cfg.p+'Old'))$(cfg.p+'Old').checked=!!D[cfg.k].old;
     $(cfg.p+'Units').innerHTML=cfg.units.map((u,i)=>'<section><h3>'+(i+1)+'. '+esc(u.t)+'</h3><p>'+esc(u.s)+'</p><div class="mvlist">'+u.L.map(l=>{const d=D[cfg.k].done[l.id];
-      return'<button class="lnrow" data-l="'+LKL.indexOf(l)+'"><span><b>'+esc(l.t)+'</b><small>'+esc(l.s)+'</small></span>'+(d?'<span class="tag'+(d.miss?'':' done')+'">'+(d.miss?d.miss+' missed':'Done')+'</span>':'')+'</button>'}).join('')+'</div></section>').join('');return}
+      return'<button class="lnrow" data-l="'+LKL.indexOf(l)+'"><span><b>'+esc(l.t)+'</b><small>'+esc(l.s)+'</small></span>'+(d?'<span class="tag'+(d.miss?'':' done')+'">'+(d.miss?d.miss+' missed':'Done')+'</span>':'')+'</button>'}).join('')+'</div></section>').join('');
+    const I=BK_IDEAS[cfg.v];$(cfg.p+'Ideas').innerHTML='<ol>'+I.list.map(([t,id])=>{const j=LKL.findIndex(l=>l.id===id),d=D[cfg.k].done[id];return'<li>'+esc(t)+' <button data-l="'+j+'">'+esc(LKL[j].t)+'</button>'+(d?' <span class="note">done</span>':'')+'</li>'}).join('')+'</ol><p><b>What is left out</b></p><ul>'+I.out.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';return}
   const l=L.d,s=l.S[L.at],k=l.k[L.at],open=lkOpen(),end=L.at===l.S.length-1&&!open;
   $(cfg.p+'Name').textContent=l.t;$(cfg.p+'Sub').textContent=l.u.t+' · lesson '+(l.i+1)+' of '+l.u.L.length+' · you have '+(l.you==='w'?'White':'Black');$(cfg.p+'Bar').style.width=Math.round(100*(L.at+(open?0:1))/l.S.length)+'%';
   /* moves played since the last pause */
@@ -2391,7 +2586,7 @@ $(cfg.p+'Btns').onclick=e=>{const b=e.target.closest('button');if(!b)return;cons
   if(a==='next')lkGo(1);else if(a==='back')lkGo(-1);else if(a==='again')lkStart(LKL.indexOf(L.d));else if(a==='lesson')lkStart(LKL.indexOf(L.d)+1);else if(a==='all'){LK.l=null;lkRender();scrollTo(0,0)}
   else if(a==='hint'){L.fb='<p>Hint: '+esc(s[3])+'</p>';lkRender()}else if(a==='show'){lkMiss();lkRight()}
   const f=$(cfg.p+'Btns').querySelector('[data-a="'+a+'"]')||$(cfg.p+'Btns').querySelector('.p');if(f&&!f.disabled&&LK.l)f.focus({preventScroll:true})};
-$(cfg.p+'Units').onclick=e=>{const b=e.target.closest('button[data-l]');if(b)lkStart(+b.dataset.l)};
+$(cfg.p+'Units').onclick=$(cfg.p+'Ideas').onclick=e=>{const b=e.target.closest('button[data-l]');if(b)lkStart(+b.dataset.l)};
 $(cfg.p+'Go').onclick=()=>{const i=LKL.findIndex(l=>!D[cfg.k].done[l.id]);lkStart(i<0?0:i)};
 if($(cfg.p+'Old'))$(cfg.p+'Old').onchange=e=>{D[cfg.k].old=e.target.checked;save()};
 document.addEventListener('keydown',e=>{if(view!=='books'||book!==cfg.v||!LK.l||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft'){lkGo(-1);e.preventDefault()}else if(e.key==='ArrowRight'){lkGo(1);e.preventDefault()}});
@@ -2400,7 +2595,7 @@ return lkRender}
 /* General ideas from the books named below, taught in Peck's own words. The games are public records; the practice positions marked "made for Peck" are new.
    Nothing is quoted from the books. Steps use the same format as LK_UNITS. */
 const BK_TIMMAN=[
-{t:"Reach the king",s:"When an attack works, and how to open the way",L:[
+{t:"Get ready",s:"Before you attack",L:[
  {id:"ready",t:"Is the attack ready?",s:"The same sacrifice, once right and once wrong",you:"w",S:[
   ["pos","r1bq1rk1/pp1n1ppp/1n2p3/3pP3/3P4/3B1N2/PP3PPP/R1BQ1RK1 w - - 0 1","This position was made for Peck. An attack works when your pieces can reach the king faster than the defenders can. So look before you jump: who guards the king on g8?","g8"],
   ["q","How many Black pieces guard the h7 pawn, apart from the king?",["None","One","Two"],0,"No knight on f6 and no bishop nearby. White's bishop on d3 already looks at h7, the knight can jump to g5 and the queen can go to h5. That is three attackers against a lonely king.","h7 d3 g5 h5"],
@@ -2441,57 +2636,57 @@ const BK_TIMMAN=[
   ["m","Ke6",""],
   ["f","exd5#","A quiet piece gives mate.","Look at your e-pawn.","Checkmate by a pawn. It takes the knight, too."]],
   p:"Find the piece that holds the king's position together. Trade it or chase it away, then open a file for your rooks."},
- {id:"polgar",t:"Open a road to the king",s:"Judit Polgar against Berkes, Budapest 2003",you:"w",S:[
-  ["pos","r1bq1rk1/p1pnbpp1/1p2p2p/6N1/3P4/3B1N2/PPPQ1PPP/2KR3R w - - 0 12","You are Judit Polgar. Black has just attacked your knight with the h-pawn. Most players would move it. Polgar was thinking about the h-file.","g5 h6 h1"],
-  ["f","Bh7+","Start with a check.","The knight on g5 protects the square.","The king must go to the corner, onto the h-file.","h2h4"],
-  ["m","Kh8",""],
-  ["f","Be4","Now the bishop finds a better post.","Attack the rook in the corner.","The bishop hits the rook on a8, but that is not the main idea."],
-  ["m","hxg5","Black takes the knight. If White now takes the rook, Black pushes the g-pawn and stands better."],
-  ["f","g4","A quiet move. How do you make sure the h-file will open?","Stop Black's g-pawn from moving on.","White is a knight down and plays a small pawn move. It fixes the pawn on g5, so that h4 will open the file."],
-  ["m","Rb8","The rook leaves the bishop's line."],
-  ["f","h4","Open the file.","Your h-pawn hits g5.","The rook on h1 is about to wake up."],
-  ["m","g6","Black makes room for the king on g7."],
-  ["f","hxg5+","Open it with check.","Take the pawn.","The rook now looks all the way to h8."],
-  ["m","Kg7",""],
-  ["f","Qf4","Bring the queen closer.","She wants to reach the h-file.","From f4 she can reach h2 in one move."],
-  ["m","Bb7","Black offers to trade the strong bishop."],
-  ["f","Rh7+","Now the surprise.","Give a rook to pull the king onto the h-file.","The king has to take it. The other White pieces then arrive with check."],
-  ["m","Kxh7",""],
-  ["f","Qh2+","Check on the open file.","The queen goes to the h-file.","The king has to step back. If he goes to g7, the queen checks on h6 and the last rook follows."],
-  ["m","Kg8",""],
-  ["f","Rh1","No check, but the threat is enough.","Bring your last rook.","White threatens mate on h7 or h8. Black must give up a lot to stop it."],
-  ["m","Bxg5+","Black buys time with a check."],
-  ["f","Nxg5","Take back.","Use the knight.","The mate threat is still there."],
-  ["m","Qxg5+",""],
-  ["f","f4","Answer a check with an attack.","Block with a pawn that also hits the queen.","The queen has to go. If she leaves the attack unanswered, she is lost or the king is mated."],
-  ["m","Qxf4+",""],
-  ["f","Qxf4","Collect the queen.","Take her.","White has won the queen."],
-  ["m","Bxe4",""],
-  ["f","Qxe4","And the bishop.","One more capture.","Black resigned here. White has a queen and a rook against two rooks and a knight, and Black's king still has no cover."]],
-  p:"Rooks need open files. If a file leads to the king, opening it can be worth a piece, as long as all your other pieces can use it."},
- {id:"portisch",t:"A pawn move that wakes two bishops",s:"Kasparov against Portisch, Nikšić 1983",you:"w",S:[
-  ["pos","2r2rk1/pbq1bppp/1p2p3/n7/2PP4/P2B1N2/1B2QPPP/3R1RK1 w - - 1 17","You are Kasparov. Your bishops on b2 and d3 both point at the Black king, but your own d4 pawn is in the way of one of them. Black's knight on a5 is far from the king.","b2 d3 g8 a5"],
-  ["f","d5","Which move opens the long line for the bishop on b2?","Push the pawn that stands in its way.","A real pawn break: it costs little and both bishops now breathe."],
-  ["m","exd5",""],
-  ["f","cxd5","Keep the lines open.","Take back with the pawn.","The pawn is offered again."],
-  ["m","Bxd5","Black takes it."],
-  ["f","Bxh7+","Two bishops, one king. Begin.","You saw this capture in the first lesson.","The king has to come out, and the rook will take the bishop on d5 next.","f3d4 f1e1 f3h4"],
-  ["m","Kxh7",""],
-  ["f","Rxd5","Win the piece back.","The bishop on d5 has no guard.","Material is level again, and the rook has joined the attack."],
-  ["m","Kg8","The king goes home, but there is a hole on h7."],
-  ["f","Bxg7","Now the second bishop.","Take the other pawn in front of the king.","This is an old idea: both bishops give themselves up to strip the king bare."],
-  ["m","Kxg7",""],
-  ["f","Ne5","Not a check. Which piece is missing?","Bring the knight to the middle, and clear the way for the queen.","The queen can now reach g4. Kasparov does not hurry, because Black's pieces are too far away to help."],
-  ["m","Rfd8",""],
-  ["f","Qg4+","Bring the queen.","Check on the g-file.","The king has to go to f8."],
-  ["m","Kf8",""],
-  ["f","Qf5","Threaten f7.","Line up on the f-file.","The queen and the knight both hit f7.","g4f4"],
-  ["m","f6","Black blocks."],
-  ["f","Nd7+","Use the knight one last time.","A check that forces a trade.","The rook must take, and White's rook gets to the seventh row."],
-  ["m","Rxd7",""],
-  ["f","Rxd7","Take back.","With the rook.","White has a rook and a pawn for two pieces, but the Black king has no cover. Kasparov chased it up the board and won on move 35."]],
-  p:"If your bishops point at the king, look for the pawn move that opens their lines. Then bring the queen and knight before you go hunting."}]},
-{t:"Keep up the pressure",s:"Use your lead before it fades, and bring every piece",L:[
+ {id:"sax",t:"Keep the king in the middle",s:"Karpov against Sax, Linares 1983",you:"w",S:[
+  ["pos","r3k2r/pp2bpp1/2bp1n1p/q3p3/4P1PP/2NQB3/PPP2P2/R3KBR1 w Qkq - 4 14","You are Karpov. Black's king has not castled yet. If Black gets time to do it, White's attack will be much harder.","e8"],
+  ["f","O-O-O","Bring your king to safety and a rook to the centre in one move.","Castle on the queen's side.","The rook lands on the d-file, facing Black's weak pawn."],
+  ["m","Nxe4","Black starts a small combination."],
+  ["f","Nxe4","Take.","With the knight.","White is a piece up for a moment."],
+  ["m","d5","A fork. Black will win the piece back."],
+  ["m","Qb3","Karpov lets it go. The engine likes a knight retreat to d2 even more, but Karpov wants the initiative."],
+  ["m","dxe4",""],
+  ["f","Bc4","Black wants to castle. Stop it.","Attack f7.","If Black castles now, White's pawns open the g-file quickly. So Black guards f7 with the rook, and gives up castling on that side.","g4g5"],
+  ["m","Rf8","The king is stuck in the middle for some time."],
+  ["f","Rd5","A big idea: which piece could you give to keep the king there?","Offer a rook right in the centre, in front of your own bishop.","If the bishop takes the rook, Black has lost the piece that guards his light squares. An engine also likes g5, but this move shows the idea best.","g4g5 h4h5 a2a3"],
+  ["m","Bxd5",""],
+  ["f","Bxd5","Take back.","With the bishop.","White has a bishop for a rook, and the bishop rules the light squares. No Black piece can challenge it."],
+  ["m","Rd8",""],
+  ["f","Bc4","Black attacked the bishop. Keep it on its good line.","Step back and still look at f7.","White could take a pawn here, but keeping the grip is better."],
+  ["m","Bb4","Black threatens a check on d2 and makes room for his king on e7."],
+  ["f","c3","Shut the bishop out.","One pawn move meets the threat.","The bishop is attacked, and d2 is safe again."],
+  ["m","b5",""],
+  ["m","Be2","White does not grab the bishop, because then Black's queen and rook would come to life."],
+  ["m","Bd6",""],
+  ["f","Qd5","Put the queen on the best square on the board.","The middle, on a light square.","She looks in every direction. Nothing of Black's can chase her away.","e2b5"],
+  ["m","Ke7",""],
+  ["f","Bc5","A small combination.","Offer a trade on a dark square.","The bishop that guards e5 has to give way.","c1b1 c1c2 g4g5"],
+  ["m","Bxc5",""],
+  ["f","Qxe5+","Take with check.","The e5 pawn has lost its guard.","The king is dragged further out."],
+  ["m","Kd7",""],
+  ["f","Qxc5","Win the bishop back.","It stands alone on c5.","White has only a bishop for a rook, but the Black king is in the open. Karpov kept checking and hunted it down on move 39."]],
+  p:"A king in the middle is a target for as long as it stays there. It can be worth giving a rook for a bishop to keep it there."}]},
+{t:"Use your lead",s:"Open lines and keep making threats",L:[
+ {id:"line",t:"A pawn to block their pieces",s:"Give one pawn and lock pieces in",you:"w",S:[
+  ["pos","r1bqkb1r/pp1npppp/2p5/3pP3/3P4/2N2N2/PPP2PPP/R1BQ1RK1 w kq - 0 1","This position was made for Peck. You have castled. Black has moved one piece. How do you keep the rest at home?","e5 e6"],
+  ["f","e6","Give a pawn to block the way.","Push it right into Black's position.","If Black takes, his own pawns stop the bishops from coming out.","c3e2 f3g5 f1e1 h2h3 a2a4"],
+  ["m","fxe6","Black takes."],
+  ["f","Ng5","Follow up at once.","The knight can jump at the weak pawn.","It looks at e6 and h7. White is a pawn down, but Black needs many moves to untangle.","f1e1 c3e2 c1f4 c1e3 a2a4"],
+  ["q","Why is this pawn a fair price?",["White wins it back next move","Black's king stays in the middle and his pieces have no way out"],1,"A pawn can buy open lines for you or closed lines for them. Either way, you need to use the time it gives you."]],
+  p:"A pawn sacrifice should buy something you can name: open lines, time, or a piece shut in."},
+ {id:"reti",t:"Keep making threats",s:"Réti against Tartakower, Vienna 1910",you:"w",S:[
+  ["pos","START","Having the initiative means that the other side only answers your threats. This short game is Peck's choice. It shows where that can lead."],
+  ["m","e4",""],["m","c6",""],["m","d4",""],["m","d5",""],["m","Nc3",""],["m","dxe4",""],["m","Nxe4",""],["m","Nf6",""],["m","Qd3","An unusual square, but White wants to castle quickly on the queen's side."],["m","e5","Black opens the centre with his own king in it."],
+  ["f","dxe5","Accept.","Take the pawn.","Black will win it back, but that costs him time.","e4f6 c1g5 g1f3"],
+  ["m","Qa5+",""],
+  ["f","Bd2","Meet the check and develop.","Block with a piece that comes out.","Black is running after a pawn while you bring out your pieces.","e4c3"],
+  ["m","Qxe5",""],
+  ["f","O-O-O","Do not worry about the knight on e4. What is more important?","Castle, and bring the rook to the open d-file.","You offer a knight. The rook, the bishop and the queen now stand in one line toward d8."],
+  ["m","Nxe4","Black takes it, and loses by force."],
+  ["f","Qd8+","The best check on the board.","Give up the queen to pull the king forward.","The king has to take. Now he stands on the same file as your rook."],
+  ["m","Kxd8",""],
+  ["f","Bg5+","Two checks in one move.","The bishop moves away and checks as well.","When two pieces give check, the king has to move. Nothing can block or take both."],
+  ["m","Kc7",""],
+  ["f","Bd8#","Mate.","The bishop goes behind the king.","Checkmate. If the king had gone to e8, the rook would have mated on d8."]],
+  p:"If every move of yours makes a threat, your opponent never gets to carry out a plan. Do not stop to collect small things."},
  {id:"andersson",t:"Punish wasted moves",s:"Kasparov against Andersson, Tilburg 1981",you:"w",S:[
   ["pos","r2qkb1r/n1pp1pp1/4p1bp/1p6/1P1P3P/P3P1P1/1B1N1P2/R2QKB1R w KQkq - 0 14","You are Kasparov. Count Black's moves: the bishop on g6 has moved three times, and the knight has gone to a7, where it does nothing. The king is still in the middle.","g6 a7 e8"],
   ["f","d5","You are ahead in development. What should you do with the centre?","Open it, even at the cost of a pawn.","When the other king is in the middle, you want open lines. The bishop on b2 now looks at g7 as well.","h4h5"],
@@ -2527,35 +2722,23 @@ const BK_TIMMAN=[
   ["f","Bxh6+","Take with check.","The bishop's new diagonal pays off.","The h-pawn is ready to run as well.","g6g7"],
   ["m","Ke8",""],
   ["f","Bg7","Finish quietly.","Attack the rook in the corner and clear the h-pawn's path.","Black resigned. He has no good way to stop the h-pawn and save his pieces.","h6e3"]],
-  p:"A lead in development does not last. When the other side has wasted moves and the king is still in the middle, open the centre at once."},
- {id:"sax",t:"Keep the king in the middle",s:"Karpov against Sax, Linares 1983",you:"w",S:[
-  ["pos","r3k2r/pp2bpp1/2bp1n1p/q3p3/4P1PP/2NQB3/PPP2P2/R3KBR1 w Qkq - 4 14","You are Karpov. Black's king has not castled yet. If Black gets time to do it, White's attack will be much harder.","e8"],
-  ["f","O-O-O","Bring your king to safety and a rook to the centre in one move.","Castle on the queen's side.","The rook lands on the d-file, facing Black's weak pawn."],
-  ["m","Nxe4","Black starts a small combination."],
-  ["f","Nxe4","Take.","With the knight.","White is a piece up for a moment."],
-  ["m","d5","A fork. Black will win the piece back."],
-  ["m","Qb3","Karpov lets it go. The engine likes a knight retreat to d2 even more, but Karpov wants the initiative."],
-  ["m","dxe4",""],
-  ["f","Bc4","Black wants to castle. Stop it.","Attack f7.","If Black castles now, White's pawns open the g-file quickly. So Black guards f7 with the rook, and gives up castling on that side.","g4g5"],
-  ["m","Rf8","The king is stuck in the middle for some time."],
-  ["f","Rd5","A big idea: which piece could you give to keep the king there?","Offer a rook right in the centre, in front of your own bishop.","If the bishop takes the rook, Black has lost the piece that guards his light squares. An engine also likes g5, but this move shows the idea best.","g4g5 h4h5 a2a3"],
-  ["m","Bxd5",""],
-  ["f","Bxd5","Take back.","With the bishop.","White has a bishop for a rook, and the bishop rules the light squares. No Black piece can challenge it."],
-  ["m","Rd8",""],
-  ["f","Bc4","Black attacked the bishop. Keep it on its good line.","Step back and still look at f7.","White could take a pawn here, but keeping the grip is better."],
-  ["m","Bb4","Black threatens a check on d2 and makes room for his king on e7."],
-  ["f","c3","Shut the bishop out.","One pawn move meets the threat.","The bishop is attacked, and d2 is safe again."],
-  ["m","b5",""],
-  ["m","Be2","White does not grab the bishop, because then Black's queen and rook would come to life."],
-  ["m","Bd6",""],
-  ["f","Qd5","Put the queen on the best square on the board.","The middle, on a light square.","She looks in every direction. Nothing of Black's can chase her away.","e2b5"],
-  ["m","Ke7",""],
-  ["f","Bc5","A small combination.","Offer a trade on a dark square.","The bishop that guards e5 has to give way.","c1b1 c1c2 g4g5"],
-  ["m","Bxc5",""],
-  ["f","Qxe5+","Take with check.","The e5 pawn has lost its guard.","The king is dragged further out."],
-  ["m","Kd7",""],
-  ["f","Qxc5","Win the bishop back.","It stands alone on c5.","White has only a bishop for a rook, but the Black king is in the open. Karpov kept checking and hunted it down on move 39."]],
-  p:"A king in the middle is a target for as long as it stays there. It can be worth giving a rook for a bishop to keep it there."},
+  p:"A lead in development does not last. When the other side has wasted moves and the king is still in the middle, open the centre at once."}]},
+{t:"Bring every piece",s:"Outposts, open files and a walking king",L:[
+ {id:"lift",t:"An outpost, and a rook that swings",s:"Bringing a rook to the h-file",you:"w",S:[
+  ["pos","r1bq1rk1/pp1n1ppp/2p1p3/3pN3/3P1P2/3BP3/PPP3PP/R2Q1RK1 w - - 0 1","This position was made for Peck. Your knight on e5 has pawns behind it. To drive it away with a pawn, Black must weaken his own king.","e5 d4 f4"],
+  ["q","Your rook on f1 stands behind its own pawn. How can it join the attack?",["Along the third row","It cannot"],0,"There are no White pawns on f3, g3 or h3. The rook goes up two squares and then sideways.","f1 f3 g3 h3"],
+  ["f","Rf3","Lift the rook.","Up the f-file.","The rook is on its way to h3. Bringing the queen to h5 first is good as well.","d1h5 c2c4 d1f3 c2c3 f1f2 d1e2"],
+  ["m","f6","Black attacks the knight."],
+  ["f","Rh3","Do you have to move the knight?","Go on with the attack.","The bishop, the rook and the queen all look at h7. If Black takes the knight, White takes on h7 with a winning attack."],
+  ["q","What made this attack possible?",["The strong knight and more space on that side","Luck"],0,"The knight cramps Black, and the rook has a free row to travel on. First the outpost, then the attack."]],
+  p:"A knight that no pawn can chase is a base for an attack. Bring a rook to it along the third row."},
+ {id:"shield",t:"Break the king's shield with a rook",s:"A rook for a knight, and a pawn wall gone",you:"b",S:[
+  ["pos","2rq1rk1/pp1bppbp/3p1np1/8/3NP3/2N1BP2/PPP1Q1PP/2KR3R b - - 0 1","A common setup in the Sicilian opening. Your rook stands on the c-file, facing the White king. The knight on c3 is the piece that holds his side together.","c8 c3 c1"],
+  ["f","Rxc3","Look past the price of the pieces.","Take the knight with the rook.","You give a rook for a knight. In return the pawns in front of the king are broken. An engine picks this move first too."],
+  ["m","bxc3","The pawn has to take. Now the king has a hole in front of him."],
+  ["f","Qa5","Bring the queen while the wall is down.","Attack a2 and c3.","White has a little more in points, but his king will never feel safe. Your bishop on g7 and your other rook can join in.","d8c7 a7a6 h7h5 b7b5"],
+  ["q","When is a rook worth less than a knight or bishop?",["When there is no open file for it and the small piece holds everything","Never"],0,"What counts is the number of pieces that take part. A rook that has nothing to do is worth less than a knight that holds the king's position together."]],
+  p:"In an attack, count the pieces that take part, not their prices."},
  {id:"short",t:"The king joins the attack",s:"Short against Timman, Tilburg 1991",you:"w",S:[
   ["pos","r1b1r1kb/2p2p1p/1pq1p1pB/p3P3/P1P4Q/5N1P/2P2PP1/R2R2K1 w - - 4 24","You are Nigel Short, and your opponent is Jan Timman, the author himself. His book mentions this loss but leaves the game out. White's pawn on e5 cuts Black's pieces off from their king.","e5 h8 c8"],
   ["f","Rd8","Take over the open file.","Put the rook as deep as you can.","The rook ties Black's pieces to the back row.","d1d4 d1d3 d1d2 d1e1"],
@@ -2580,18 +2763,114 @@ const BK_TIMMAN=[
   ["f","Kf4","And again.","One more step up the board.","From f4 the king can reach g5.","f6f4"],
   ["m","Bc8","Black attacks the rook on d7, but it is too late."],
   ["f","Kg5","The last step.","Next to the h6 square.","Black resigned. The king goes to h6 and the queen mates on g7. Black can only delay it."]],
-  p:"When the attack needs one more piece, ask which one is doing nothing. Only use the king when the other side has no way to check it."}]}];
+  p:"When the attack needs one more piece, ask which one is doing nothing. Only use the king when the other side has no way to check it."},
+ {id:"storm",t:"Kings on opposite sides",s:"A race of pawns",you:"w",S:[
+  ["pos","r2q1rk1/ppp1bppp/2n1pn2/3p4/3P1P2/2NBPN1P/PPPQ2P1/2KR3R w - - 0 1","This position was made for Peck. You castled on one side, Black on the other. Now pawns can attack without opening your own king.","c1 g8"],
+  ["f","g4","Start the race.","Push the pawn supported by your h-pawn.","The pawn takes space and gets ready to chase the knight on f6.","c1b1 e3e4 a2a3 h1g1 d1g1"],
+  ["q","Why are you pushing these pawns?",["To win pawns","To open a file for the rooks"],1,"A pawn that reaches the pawns near the king forces a trade, and the trade opens a file. You can even give a pawn to do it faster.","g4 h1 d1"],
+  ["q","What matters most in such a race?",["Who opens a file first","Who has more pawns left"],0,"Do not spend moves on things that are not part of the race, unless you stop a real threat."]],
+  p:"With kings on opposite sides, speed is everything. Open a file toward the king and do not stop to collect pawns."}]},
+{t:"Break in",s:"Open the way to the king",L:[
+ {id:"stopcastle",t:"Do not let the king leave",s:"A bishop on the right diagonal",you:"w",S:[
+  ["pos","r1bqk2r/pp1n1ppp/2p1pn2/3p4/3P4/2P1PN2/P4PPP/R1BQKB1R w KQkq - 0 1","This position was made for Peck. You are a pawn down, and Black would like to castle next move. A king cannot castle through a square that is attacked.","e8 f8 g8"],
+  ["f","Ba3","Stop it with a developing move.","Which bishop can reach the f8 square?","The bishop covers f8. Black has no dark-squared bishop to block with, so his king has to stay for now. That gives you something for the pawn.","d1c2 f1d3 f1e2 c3c4 a2a4 c1b2"],
+  ["q","What should White do next?",["Open the centre while the king is there","Trade as many pieces as he can"],0,"A king stuck in the middle is only a problem if lines open. Bring out your pieces, castle, and look for c4 or e4."]],
+  p:"One move that keeps the king in the middle can be worth more than winning a pawn."},
+ {id:"polgar",t:"Open a road to the king",s:"Judit Polgar against Berkes, Budapest 2003",you:"w",S:[
+  ["pos","r1bq1rk1/p1pnbpp1/1p2p2p/6N1/3P4/3B1N2/PPPQ1PPP/2KR3R w - - 0 12","You are Judit Polgar. Black has just attacked your knight with the h-pawn. Most players would move it. Polgar was thinking about the h-file.","g5 h6 h1"],
+  ["f","Bh7+","Start with a check.","The knight on g5 protects the square.","The king must go to the corner, onto the h-file.","h2h4"],
+  ["m","Kh8",""],
+  ["f","Be4","Now the bishop finds a better post.","Attack the rook in the corner.","The bishop hits the rook on a8, but that is not the main idea."],
+  ["m","hxg5","Black takes the knight. If White now takes the rook, Black pushes the g-pawn and stands better."],
+  ["f","g4","A quiet move. How do you make sure the h-file will open?","Stop Black's g-pawn from moving on.","White is a knight down and plays a small pawn move. It fixes the pawn on g5, so that h4 will open the file."],
+  ["m","Rb8","The rook leaves the bishop's line."],
+  ["f","h4","Open the file.","Your h-pawn hits g5.","The rook on h1 is about to wake up."],
+  ["m","g6","Black makes room for the king on g7."],
+  ["f","hxg5+","Open it with check.","Take the pawn.","The rook now looks all the way to h8."],
+  ["m","Kg7",""],
+  ["f","Qf4","Bring the queen closer.","She wants to reach the h-file.","From f4 she can reach h2 in one move."],
+  ["m","Bb7","Black offers to trade the strong bishop."],
+  ["f","Rh7+","Now the surprise.","Give a rook to pull the king onto the h-file.","The king has to take it. The other White pieces then arrive with check."],
+  ["m","Kxh7",""],
+  ["f","Qh2+","Check on the open file.","The queen goes to the h-file.","The king has to step back. If he goes to g7, the queen checks on h6 and the last rook follows."],
+  ["m","Kg8",""],
+  ["f","Rh1","No check, but the threat is enough.","Bring your last rook.","White threatens mate on h7 or h8. Black must give up a lot to stop it."],
+  ["m","Bxg5+","Black buys time with a check."],
+  ["f","Nxg5","Take back.","Use the knight.","The mate threat is still there."],
+  ["m","Qxg5+",""],
+  ["f","f4","Answer a check with an attack.","Block with a pawn that also hits the queen.","The queen has to go. If she leaves the attack unanswered, she is lost or the king is mated."],
+  ["m","Qxf4+",""],
+  ["f","Qxf4","Collect the queen.","Take her.","White has won the queen."],
+  ["m","Bxe4",""],
+  ["f","Qxe4","And the bishop.","One more capture.","Black resigned here. White has a queen and a rook against two rooks and a knight, and Black's king still has no cover."]],
+  p:"Rooks need open files. If a file leads to the king, opening it can be worth a piece, as long as all your other pieces can use it."},
+ {id:"pull",t:"Give a piece to open the centre",s:"A bishop for two pawns and a stuck king",you:"w",S:[
+  ["pos","r1b1kb1r/1pqn1ppp/p2ppn2/8/3NP3/1BN5/PPP2PPP/R1BQR1K1 w kq - 0 1","This position was made for Peck, from a common Sicilian setup. Black has not castled. The e6 pawn is the lock on his door.","e6 e8"],
+  ["q","Who is ready for a fight?",["White: king safe, pieces out","Black"],0,"Your bishop on b3 and your knight on d4 both hit e6, and the rook on e1 stands on the same file as the Black king.","e1 b3 d4 e6"],
+  ["f","Bxe6","Break the lock.","Take the pawn that covers the king.","You give a bishop for a pawn, and more is coming."],
+  ["m","fxe6",""],
+  ["f","Nxe6","Follow up.","The knight takes and attacks the queen.","Two pawns for a bishop so far. The knight sits deep in Black's position, takes away d8 and f8 from the king, and hits the queen."],
+  ["q","When should you not do this?",["When the king has already castled","When it costs a pawn"],0,"The sacrifice works because the king cannot get away and your pieces are ready. If Black had castled, you would simply be a piece down."]],
+  p:"If the king is still at home and your pieces are ready, a small piece for two central pawns can be a very good deal."},
+ {id:"portisch",t:"A pawn move that wakes two bishops",s:"Kasparov against Portisch, Nikšić 1983",you:"w",S:[
+  ["pos","2r2rk1/pbq1bppp/1p2p3/n7/2PP4/P2B1N2/1B2QPPP/3R1RK1 w - - 1 17","You are Kasparov. Your bishops on b2 and d3 both point at the Black king, but your own d4 pawn is in the way of one of them. Black's knight on a5 is far from the king.","b2 d3 g8 a5"],
+  ["f","d5","Which move opens the long line for the bishop on b2?","Push the pawn that stands in its way.","A real pawn break: it costs little and both bishops now breathe."],
+  ["m","exd5",""],
+  ["f","cxd5","Keep the lines open.","Take back with the pawn.","The pawn is offered again."],
+  ["m","Bxd5","Black takes it."],
+  ["f","Bxh7+","Two bishops, one king. Begin.","You saw this capture in the first lesson.","The king has to come out, and the rook will take the bishop on d5 next.","f3d4 f1e1 f3h4"],
+  ["m","Kxh7",""],
+  ["f","Rxd5","Win the piece back.","The bishop on d5 has no guard.","Material is level again, and the rook has joined the attack."],
+  ["m","Kg8","The king goes home, but there is a hole on h7."],
+  ["f","Bxg7","Now the second bishop.","Take the other pawn in front of the king.","This is an old idea: both bishops give themselves up to strip the king bare."],
+  ["m","Kxg7",""],
+  ["f","Ne5","Not a check. Which piece is missing?","Bring the knight to the middle, and clear the way for the queen.","The queen can now reach g4. Kasparov does not hurry, because Black's pieces are too far away to help."],
+  ["m","Rfd8",""],
+  ["f","Qg4+","Bring the queen.","Check on the g-file.","The king has to go to f8."],
+  ["m","Kf8",""],
+  ["f","Qf5","Threaten f7.","Line up on the f-file.","The queen and the knight both hit f7.","g4f4"],
+  ["m","f6","Black blocks."],
+  ["f","Nd7+","Use the knight one last time.","A check that forces a trade.","The rook must take, and White's rook gets to the seventh row."],
+  ["m","Rxd7",""],
+  ["f","Rxd7","Take back.","With the rook.","White has a rook and a pawn for two pieces, but the Black king has no cover. Kasparov chased it up the board and won on move 35."]],
+  p:"If your bishops point at the king, look for the pawn move that opens their lines. Then bring the queen and knight before you go hunting."}]},
+{t:"Finish, or hold",s:"Hunting the king, and staying calm on the other side",L:[
+ {id:"cut",t:"Cut off the defender",s:"A move that gets in the way",you:"w",S:[
+  ["pos","r4rk1/1p3pp1/8/6NQ/8/5B2/2q2PPP/4R1K1 w - - 0 1","This position was made for Peck. You want to mate on h7. The knight protects that square for you, but Black's queen guards it from far away.","h7 c2"],
+  ["q","Along which squares does the queen guard h7?",["d3, e4, f5 and g6","The second row"],0,"A long guard has a long weak spot. Any square on the line will do.","d3 e4 f5 g6"],
+  ["f","Be4","Step into the line.","Put the bishop between the queen and h7.","The bishop blocks the guard and attacks the queen. Black has to give her up to stop mate.","g2g3 f3d5 h2h4 g2g4 h2h3 f3b7"],
+  ["m","Qxe4","The only way to delay the mate."],
+  ["f","Nxe4","Take her.","With the knight.","You could take with the rook as well. White has a winning position.","e1e4"],
+  ["q","Your attack has won a lot of material, but there is no mate yet. What is a good way to finish?",["Keep giving pieces for more checks","Trade into an ending you are sure to win"],1,"An attack does not have to end in mate. If it wins enough material, trade pieces and take the simple road."],
+  ["q","What other ways are there to beat a defender?",["Take it, chase it, pin it or lure it away","None"],0,"Cutting it off is the one people forget. When one piece stands between you and mate, go through the whole list."]],
+  p:"If a single far-off piece is holding everything, look for a move that lands on its line."},
+ {id:"hunt",t:"Hunt the king",s:"Edward Lasker against Thomas, London 1912",you:"w",S:[
+  ["pos","rn3rk1/pbppq1pp/1p2pb2/4N2Q/3PN3/3B4/PPP2PPP/R3K2R w KQ - 0 1","This famous game is Peck's choice, and it links two tabs: White is Edward Lasker. The queen, both knights and the bishop all look toward the king.","h7 g8"],
+  ["f","Qxh7+","Look at every check, even the silly ones.","The queen can give herself up.","The king has to take her. Then he is outside, and your small pieces take over."],
+  ["m","Kxh7",""],
+  ["f","Nxf6+","Two checks at once.","Move the knight and uncover the bishop.","Both the knight and the bishop give check, so he has to move. Going back to h8 allows mate at once."],
+  ["m","Kh6",""],
+  ["f","Neg4+","Drive him forward.","Use the other knight.","The way home is closed."],
+  ["m","Kg5",""],
+  ["f","h4+","Pawns can join in.","Push the h-pawn two squares.","Another check, and he goes further up the board. An engine finds an even faster way with the f-pawn.","f2f4"],
+  ["m","Kf4",""],
+  ["f","g3+","Another pawn.","Next to him.","Only one square is left."],
+  ["m","Kf3",""],
+  ["f","Be2+","And now?","The bishop takes away the squares behind.","Your own king is close by and helps. There were quiet mates here too.","e1f1 e1g1"],
+  ["m","Kg2",""],
+  ["f","Rh2+","Keep going.","Use the rook.","He has to go to the last row.","e1c1 h1g1"],
+  ["m","Kg1",""],
+  ["f","Kd2#","Finish with style.","Move your king out of the rook's way.","Checkmate by the rook in the corner of the board. Castling on the queen's side was mate as well.","e1c1"]],
+  p:"In a king hunt, prefer moves that take away squares over moves that only give check. Always know which piece comes next."},
+ {id:"calm",t:"When you are the one under attack",s:"Stay calm and count the threats",you:"b",S:[
+  ["pos","r4rk1/ppp2ppp/3p4/q7/7Q/3B4/PP3PPP/5RK1 b - - 0 1","This position was made for Peck. You have a rook against a bishop and two extra pawns, but White threatens something.","h4 d3 h7"],
+  ["q","What is the threat?",["Taking on h7","Taking on d6","Nothing"],0,"The queen and the bishop both look at h7. Name the threat first. Then you know what you have to stop, and what you can ignore.","h7"],
+  ["f","g6","Stop it with one move.","Close the bishop's line.","The bishop runs into a wall. White has nothing else, and you keep your extra material.","f7f5 h7h6 h7h5"],
+  ["q","You are ahead in material and under pressure. What helps most?",["Trading queens or giving a little back","Taking more pawns"],0,"The attack needs pieces. Trade the attackers, or give back some material to end the attack, and you will still be ahead."],
+  ["q","Why do strong attackers sometimes defend badly?",["They forget to look for the other side's ideas","They are lazy"],0,"It is easy to see your own ideas. After every move, turn the board around in your mind and look for your opponent's best attack."]],
+  p:"Name the threat, stop only what is real, and trade off the attackers."}]}];
 const BK_GELFAND=[
-{t:"Space and small gains",s:"Take good squares and improve step by step",L:[
- {id:"space",t:"What space really means",s:"Pawns that take squares away",you:"w",S:[
-  ["pos","r1bq1rk1/pp2bppp/3p1n2/2nPp3/2P1P3/2N2N2/PPQ1BPPP/R1B2RK1 w - - 0 1","This position was made for Peck. Having space is not about how far your pawns have gone. It is about which squares they take from the other side's pieces.","d5"],
-  ["q","Which two squares does the pawn on d5 take away from Black's pieces?",["c6 and e6","c5 and e5","d6 and d7"],0,"A pawn attacks one step ahead on each side. Black's knights and bishop would love c6 and e6, but the pawn could take them there.","d5 c6 e6"],
-  ["q","Black's knight on c5 stands well. Which White pawn could drive it away?",["The a-pawn","The b-pawn","The g-pawn"],1,"From b4 the b-pawn attacks c5.","b2 b4 c5"],
-  ["f","b4","Take another square from Black.","Push the b-pawn two squares.","The knight must leave its only good square. The queen on c2 helps the knight on c3 to guard e4, so Black cannot grab that pawn for free.","c1e3 a2a3"],
-  ["m","Na6","The knight goes to the edge and attacks b4."],
-  ["f","a3","Hold what you have taken.","Guard b4 with a pawn.","The pawns on a3, b4, c4, d5 and e4 make a wall. The knight on a6 has almost nowhere to go.","a1b1 c2b2 c2b1 c2b3"],
-  ["q","Black has little room for many pieces. Who would be happier to trade some off?",["White","Black"],1,"In a small room, fewer people is better. The side with less space wants trades. The side with more space should avoid them unless they bring something else."]],
-  p:"Space means your pawns take good squares from the other side's pieces. If you have more space, keep the pieces on. If you have less, trade."},
+{t:"Small steps, real targets",s:"Improve slowly, then find something to attack",L:[
  {id:"squeeze",t:"Improve a little on every move",s:"Rubinstein against Schlechter, San Sebastián 1912",you:"w",S:[
   ["pos","rnb2rk1/pp3ppp/4p3/8/3PP3/5N2/P2K1PPP/1R3B1R w - - 1 13","You are Akiba Rubinstein, Gelfand's hero. The queens are gone and the pawns are level. It looks like a draw, but Black has not moved his knight or his bishop yet.","b8 c8"],
   ["f","Bb5","Black wants to play ...b6 and bring the bishop out. How do you make that harder?","Put the bishop where a pawn can chase it.","It looks odd, because Black can attack the bishop at once. That is what Rubinstein wants.","d2e3 f1d3 f1c4 g2g4"],
@@ -2616,6 +2895,67 @@ const BK_GELFAND=[
   ["m","Nh7","A sad square."],
   ["q","Compare the two sides. Has White won anything yet?",["Yes, a pawn","No, but every White piece is better"],1,"The pawns are still level. But the rook on c7, the knight on e5 and the king on e3 all stand better than Black's pieces. A pawn fell a few moves later, and then the game.","c7 e5 e3 h7 e8"]],
   p:"You do not need a plan ten moves long. On each move ask which of your pieces is worst and improve it, or take a good square from your opponent."},
+ {id:"weak",t:"Stop the pawn, then win it",s:"Rubinstein against Salwe, Łódź 1908",you:"w",S:[
+  ["pos","r1r3k1/pq1n1ppp/2p1b3/3p4/N2Q4/4PPP1/PP3R1P/2R2BK1 w - - 1 21","This game is Peck's choice, to go with Gelfand's chapters on Rubinstein and pawns. You have White. Black's pawn on c6 has no pawn beside it to guard it, and the d5 pawn leans on it.","c6 d5"],
+  ["q","What would Black most like to do with the c6 pawn?",["Push it to c5","Leave it on c6","Give it away"],0,"On c5 it would attack your queen, and it would no longer be a target. So the square in front of it, c5, is the one to control.","c6 c5"],
+  ["f","Nc5","Block the pawn.","Put a piece right in front of it.","A pawn that cannot move is easy to attack. The square in front of it is also a good home for your pieces, because no pawn can chase them.","g3g4 f2c2 f1d3 h2h3 f2d2 b2b3"],
+  ["m","Nxc5",""],
+  ["f","Rxc5","Keep the block.","Take back with the piece that also attacks c6.","The rook blocks the pawn and attacks it at the same time.","d4c5"],
+  ["m","Rc7","Black guards the pawn."],
+  ["f","Rfc2","Add a second attacker.","Line up on the c-file.","You attack it twice, so Black has to guard it twice.","b2b4 d4c3 f1d3 a2a3"],
+  ["m","Qb6",""],
+  ["f","b4","Hold the c5 square for good.","Support the rook with a pawn.","Now the pawn on c6 can never move forward safely.","g3g4 f1d3 h2h4 f1b5 a2a3"],
+  ["m","a6",""],
+  ["f","Ra5","Find a second target.","Another Black pawn has just become weak.","The rook attacks a6. Black now has two weak pawns to guard, on a6 and c6.","f1d3 a2a3 h2h4 g1f2 g1g2"],
+  ["m","Rb8","Black attacks b4. This is the mistake."],
+  ["f","a3","Stay calm.","Protect b4 so that your queen is free.","White's own pawns are safe. Now both Black pawns are in danger."],
+  ["m","Ra7","Black guards a6, but look at what is left on the c-file."],
+  ["f","Rxc6","Collect.","Only the queen guards the first target now, and she has another job.","The queen was also protecting the rook on a7. If she takes your rook, you take that one."],
+  ["m","Qxc6",""],
+  ["f","Qxa7","Take it.","The rook on a7 has lost its guard.","White is a pawn up, and the pawn on a6 is weak too. Rubinstein won easily."]],
+  p:"With a weak pawn: first block it, then attack it, and then look for a second weak spot. Two weak pawns are often too many to guard."},
+ {id:"bait",t:"Two targets are too many",s:"Tie the king to one side, then go to the other",you:"w",S:[
+  ["pos","8/k7/P7/1K4p1/5p1p/5P1P/6P1/8 w - - 0 1","This position was made for Peck. Your a-pawn cannot get through, because Black's king stands in front of it. But he can never leave it alone either.","a6 a7 g5"],
+  ["q","What is the second target?",["The pawn on g5","The king"],0,"One weakness can be guarded. With two far apart, the guard is always late for one of them.","g5 f4 h4"],
+  ["f","Kc6","So where does your king go?","Leave the a-pawn as bait and walk to the other side.","You do not need the a-pawn any more. It has done its job.","b5c5 b5c4 b5a5 b5b4"],
+  ["m","Kxa6","Black takes it, far away from the rest."],
+  ["f","Kd5","Keep walking.","Toward the pawns.","You are three steps ahead.","c6d6 c6d7 c6c5 c6c7"],
+  ["m","Kb5",""],
+  ["f","Ke5","Go on.","One more.","Next you attack g5.","d5e6 d5d6 d5e4 d5d4"],
+  ["m","Kc5",""],
+  ["f","Kf5","Attack.","Next to the pawn.","The pawn on g5 falls, then the others. Black's king is too late.","e5e6 e5e4 e5f6"]],
+  p:"If one weakness is guarded, do not push harder there. Make or find a second one far away."},
+ {id:"counter",t:"Hit back instead of stepping back",s:"What to do when two of your pieces are attacked",you:"w",S:[
+  ["pos","r2q1rk1/3bbppp/p1n5/1p1pp3/B2N4/2P1B3/PP3PPP/R2Q1RK1 w - - 0 1","This position was made for Peck. Black's pawns attack your bishop and your knight at the same time. If you just move one, you lose the other.","a4 d4 b5 e5"],
+  ["f","Nxc6","Find a move that saves both.","Take something and attack the queen.","The knight takes a piece and hits the queen. Black has to answer you first."],
+  ["m","Bxc6","Black takes back."],
+  ["f","Bc2","Now you have time.","Save the bishop.","Both pieces are safe. Black still stands a little better, but you have not lost anything.","a4b3"],
+  ["q","What should you look for first when something of yours is attacked?",["A safe square to run to","A counter-threat"],1,"Retreat is always possible later. First see whether you can take something, attack something bigger, or make a threat of your own."]],
+  p:"Before you step back, look for a move that makes your opponent answer you."}]},
+{t:"Stop, wait, break out",s:"Quiet moves, and what the defender can do",L:[
+ {id:"stop",t:"Ask what they want",s:"Stopping a plan before it starts",you:"w",S:[
+  ["pos","r1bq1rk1/3nbppp/p2p1n2/2pPp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 0 1","This position was made for Peck. You have more space. Black is cramped and wants to free himself.","a6 b5"],
+  ["q","Which move would Black most like to play?",["...b5, to attack your pawns","...Kh8","...h6"],0,"With ...b5 he gets room on the queen's side and opens a file. The pawn on a6 is there to prepare it.","b5 c4"],
+  ["f","a4","Make it hard for him.","Use a pawn to cover b5.","He cannot free himself easily now. You did not attack anything, but his position has become more difficult.","b2b3 f3e1 a1b1 g2g3 a2a3 g1h1"],
+  ["q","How do you find moves like this?",["Imagine that it is your opponent's turn","Look only for checks and captures"],0,"Ask it on every quiet move. If he has one good idea, take it away. If he has none, go on with yours."]],
+  p:"When nothing is burning, look at the board from the other side and stop the best idea you find there."},
+ {id:"free",t:"If you are squeezed, break out in time",s:"The freeing move, from Black's side",you:"b",S:[
+  ["pos","r1b2rk1/pp1nqppp/2p1p3/8/2BP4/2R1PN2/PP3PPP/3Q1RK1 b - - 0 1","A well-known position from the Queen's Gambit. Black has traded two pairs of pieces to get some air. But the bishop on c8 is still shut in.","c8 e6"],
+  ["q","What happens if Black only waits?",["Nothing, he is safe","White improves his pieces, and later it is harder to break out"],1,"Waiting is easy for the side with more space. The side under pressure has to find the right moment to act."],
+  ["f","e5","Find the freeing move.","Push the pawn that shuts in your bishop.","The bishop gets a line, and Black fights for the centre. White is still a little better, but the squeeze is over.","c6c5 h7h6 b7b6 g7g6 f8d8"],
+  ["q","Sometimes two pawns can take each other and nobody does. Must you trade them at once?",["Yes, always","No. Wait until the trade helps you"],1,"Leaving pawns facing each other keeps your options open and makes your opponent think about every trade. Release the tension when it frees you or gives you a file or a target."],
+  ["q","What makes defending a long, quiet position so tiring?",["You have to find a good move every time","The clock runs faster"],0,"That is the idea behind a squeeze. The other side does not need to win at once. They only give you one more problem on each move."]],
+  p:"A bad position rarely gets better by itself. Look for your freeing pawn move, and play it before it is too late."}]},
+{t:"Space",s:"What it gives you, and when it is not enough",L:[
+ {id:"space",t:"What space really means",s:"Pawns that take squares away",you:"w",S:[
+  ["pos","r1bq1rk1/pp2bppp/3p1n2/2nPp3/2P1P3/2N2N2/PPQ1BPPP/R1B2RK1 w - - 0 1","This position was made for Peck. Having space is not about how far your pawns have gone. It is about which squares they take from the other side's pieces.","d5"],
+  ["q","Which two squares does the pawn on d5 take away from Black's pieces?",["c6 and e6","c5 and e5","d6 and d7"],0,"A pawn attacks one step ahead on each side. Black's knights and bishop would love c6 and e6, but the pawn could take them there.","d5 c6 e6"],
+  ["q","Black's knight on c5 stands well. Which White pawn could drive it away?",["The a-pawn","The b-pawn","The g-pawn"],1,"From b4 the b-pawn attacks c5.","b2 b4 c5"],
+  ["f","b4","Take another square from Black.","Push the b-pawn two squares.","The knight must leave its only good square. The queen on c2 helps the knight on c3 to guard e4, so Black cannot grab that pawn for free.","c1e3 a2a3"],
+  ["m","Na6","The knight goes to the edge and attacks b4."],
+  ["f","a3","Hold what you have taken.","Guard b4 with a pawn.","The pawns on a3, b4, c4, d5 and e4 make a wall. The knight on a6 has almost nowhere to go.","a1b1 c2b2 c2b1 c2b3"],
+  ["q","Black has little room for many pieces. Who would be happier to trade some off?",["White","Black"],1,"In a small room, fewer people is better. The side with less space wants trades. The side with more space should avoid them unless they bring something else."]],
+  p:"Space means your pawns take good squares from the other side's pieces. If you have more space, keep the pieces on. If you have less, trade."},
  {id:"unzicker",t:"Keep the file for later",s:"Karpov against Unzicker, Nice 1974",you:"w",S:[
   ["pos","r1rq1bk1/1n1b1p1p/3p1np1/1p1Pp3/1Pp1P3/2P1BNNP/R2Q1PP1/1B2R1K1 w - - 2 24","You are Karpov. White has more space, and the a-file is the only open one. Black would like to trade the rooks on it.","a2 a8"],
   ["q","Remember the lesson on space. Does White want to trade rooks?",["Yes","No"],1,"White has more room, so White wants to keep pieces on. But if White moves away from the file, Black takes it."],
@@ -2639,27 +2979,41 @@ const BK_GELFAND=[
   ["f","Qg6","In she goes.","Next to the king.","Black cannot throw her out. A trade of queens would only help White's knights reach f5.","h5e8 a7b6 a2a1 a3a5 e3g4 h5f3"],
   ["m","Kf8",""],
   ["f","Nh5","Add one more piece.","A knight goes to the square the queen left.","Black resigned. His pieces are stuck on the back rows and the bishop on g7 is under heavy attack.","a3a5 a7b6 a2a1 g1h2 e3g4 h3h4"]],
-  p:"With more space, do not let your opponent trade his way out. Tie him down on one side, then play on the other."}]},
-{t:"Weak pawns and good trades",s:"Find a lasting target, and know what to swap",L:[
- {id:"weak",t:"Stop the pawn, then win it",s:"Rubinstein against Salwe, Łódź 1908",you:"w",S:[
-  ["pos","r1r3k1/pq1n1ppp/2p1b3/3p4/N2Q4/4PPP1/PP3R1P/2R2BK1 w - - 1 21","This game is Peck's choice, to go with Gelfand's chapters on Rubinstein and pawns. You have White. Black's pawn on c6 has no pawn beside it to guard it, and the d5 pawn leans on it.","c6 d5"],
-  ["q","What would Black most like to do with the c6 pawn?",["Push it to c5","Leave it on c6","Give it away"],0,"On c5 it would attack your queen, and it would no longer be a target. So the square in front of it, c5, is the one to control.","c6 c5"],
-  ["f","Nc5","Block the pawn.","Put a piece right in front of it.","A pawn that cannot move is easy to attack. The square in front of it is also a good home for your pieces, because no pawn can chase them.","g3g4 f2c2 f1d3 h2h3 f2d2 b2b3"],
-  ["m","Nxc5",""],
-  ["f","Rxc5","Keep the block.","Take back with the piece that also attacks c6.","The rook blocks the pawn and attacks it at the same time.","d4c5"],
-  ["m","Rc7","Black guards the pawn."],
-  ["f","Rfc2","Add a second attacker.","Line up on the c-file.","You attack it twice, so Black has to guard it twice.","b2b4 d4c3 f1d3 a2a3"],
-  ["m","Qb6",""],
-  ["f","b4","Hold the c5 square for good.","Support the rook with a pawn.","Now the pawn on c6 can never move forward safely.","g3g4 f1d3 h2h4 f1b5 a2a3"],
-  ["m","a6",""],
-  ["f","Ra5","Find a second target.","Another Black pawn has just become weak.","The rook attacks a6. Black now has two weak pawns to guard, on a6 and c6.","f1d3 a2a3 h2h4 g1f2 g1g2"],
-  ["m","Rb8","Black attacks b4. This is the mistake."],
-  ["f","a3","Stay calm.","Protect b4 so that your queen is free.","White's own pawns are safe. Now both Black pawns are in danger."],
-  ["m","Ra7","Black guards a6, but look at what is left on the c-file."],
-  ["f","Rxc6","Collect.","Only the queen guards the first target now, and she has another job.","The queen was also protecting the rook on a7. If she takes your rook, you take that one."],
-  ["m","Qxc6",""],
-  ["f","Qxa7","Take it.","The rook on a7 has lost its guard.","White is a pawn up, and the pawn on a6 is weak too. Rubinstein won easily."]],
-  p:"With a weak pawn: first block it, then attack it, and then look for a second weak spot. Two weak pawns are often too many to guard."},
+  p:"With more space, do not let your opponent trade his way out. Tie him down on one side, then play on the other."},
+ {id:"fort",t:"Space is not enough",s:"When a wall holds, and what to trade",you:"w",S:[
+  ["pos","8/2k5/1p1p1p1p/pPpPpPpP/P1P1P1P1/8/4K3/8 w - - 0 1","This position was made for Peck. Your pawns are further forward everywhere.","d5 f5 h5"],
+  ["q","Can White win?",["Yes, he has more space","No, nobody can get through"],1,"All the pawns are locked, and there is no hole for the king. This is a fortress. Before you close everything, make sure you keep one door for yourself."],
+  ["pos","r2qr1k1/1p1b1pbp/p1np1np1/2pP4/P1P1P3/2N2N2/1P1BBPPP/R2Q1RK1 b - - 0 1","Another position made for Peck, with all the pieces on. White has more space, and Black's small pieces stand in each other's way.","d5 c6 d7 f6"],
+  ["q","Which trades hurt a cramped side the least?",["Trades of small pieces","No trades at all"],0,"Fewer knights and bishops means more room for the others. So the side with space tries to keep them."],
+  ["q","Your opponent is pressed back to the last rows, and there is one open file. Which pieces can White trade safely?",["Knights and bishops","Rooks and queens"],1,"The rooks and queens are what the defender could use to break out. His small pieces are still in each other's way after that trade. It is a rule of thumb, so check it each time."]],
+  p:"Space only helps if you can open a door later. Keep the small pieces, and think twice before you lock the last pawns."}]},
+{t:"Pawns and pieces",s:"Which pawns are weak, and which pieces are asleep",L:[
+ {id:"cohn",t:"Know which ending you want",s:"Cohn against Rubinstein, St Petersburg 1909",you:"b",S:[
+  ["pos","8/pp2kppp/4p3/8/1Pr5/P3PP2/3K1P1P/2R5 b - - 1 24","You are Rubinstein, with Black. White has just offered to trade the last rooks. Each side has six pawns.","c1 c4"],
+  ["q","Before you trade, compare the pawns. Which side has a lasting weakness?",["White: the h-pawn is alone and the f-pawns are doubled","Black: the a-pawn is on its first square"],0,"White's pawn on h2 has no pawn beside it to guard it. If your king gets there, White's king must stay and watch it for ever.","h2 f2 f3"],
+  ["f","Rxc1","So, trade or keep the rooks?","A weak pawn is hardest to guard when only kings are left.","Black changes a small plus with rooks into a big one without them."],
+  ["m","Kxc1",""],
+  ["f","Kf6","Begin the walk.","The king goes to the side where the weak pawn is.","White's king is too slow to stop it.","h7h5 h7h6"],
+  ["m","Kd2",""],
+  ["f","Kg5","Keep going.","One more step up the board.","Next comes h4."],
+  ["m","Ke2",""],
+  ["f","Kh4","And again.","Toward h3.","The king arrives in time."],
+  ["m","Kf1",""],
+  ["f","Kh3","Attack the pawn.","Stand next to it.","White's king has to guard h2 now.","b7b5 e6e5 g7g5"],
+  ["m","Kg1",""],
+  ["q","Where can White's king move from now on?",["Anywhere","Only between g1 and h1"],1,"If it leaves, the h2 pawn falls. So Black has all the time in the world to push his pawns.","g1 h1 h2"],
+  ["f","e5","Use the time.","Stop White's f-pawns from moving up.","Black takes space first. Order matters little, because White can only shuffle.","b7b5 g7g5 f7f6 g7g6"],
+  ["m","Kh1",""],["m","b5","This holds White's a- and b-pawns with one pawn."],["m","Kg1",""],["m","f5",""],["m","Kh1",""],["m","g5",""],["m","Kg1",""],["m","h5",""],["m","Kh1","Black has brought up his whole pawn chain while White moved the king back and forth."],
+  ["f","g4","Open the way.","Attack f3.","Black wants to make a passed pawn, or break up the pawns around the king.","e5e4 h5h4 a7a6"],
+  ["m","e4","White tries to break free."],
+  ["f","fxe4","Take.","With the f-pawn.","Taking on f3 at once would not be as clean.","f5f4"],
+  ["m","fxe4",""],
+  ["f","h4","Bring up the next pawn.","It supports ...g3.","The two pawns march together.","a7a6 h3h4"],
+  ["m","Kg1",""],
+  ["f","g3","Break through.","Push the g-pawn at White's last cover.","White has to take.","a7a6"],
+  ["m","hxg3",""],
+  ["f","hxg3","Take back.","With the h-pawn.","White resigned. If the f-pawn takes, Black's king takes back and then walks over to win the pawn on e4."]],
+  p:"Trading pieces changes the game, so look at the pawns first. Trade when your king and pawns will be better in what is left."},
  {id:"bury",t:"Lock a piece out of the game",s:"Winter against Capablanca, Hastings 1919",you:"b",S:[
   ["pos","r1bq1rk1/ppp2pp1/3b1n1p/2pNp3/4P2B/3P1N2/PPP2PPP/R2Q1RK1 b - - 1 10","You are Capablanca, with Black. White has just put a knight on d5 and wants to break the pin on your knight in his favour. Look at the bishop on h4.","h4 d5"],
   ["f","g5","Push the bishop into a corner.","Attack it with a pawn.","White takes your knight first, but the bishop will have to go to g3."],
@@ -2689,6 +3043,13 @@ const BK_GELFAND=[
   ["m","Ra4",""],
   ["f","Rxb3","Win a pawn.","It has no guard.","Black is a pawn up, and in effect a whole piece up on this side. White lasted only a few more moves.","c6c5 d6b4 b5b4"]],
   p:"A piece that cannot take part is as good as missing. Lock it behind your pawns, then play on the other side of the board."},
+ {id:"iso",t:"The lonely pawn in the centre",s:"Play against an isolated pawn",you:"w",S:[
+  ["pos","r4rk1/pp1q1ppp/2n5/3p4/8/1N2P3/PP2QPPP/3R1RK1 w - - 0 1","This position was made for Peck. Black's pawn on d5 has no pawn beside it. It can never be guarded by another pawn.","d5 d4"],
+  ["f","Nd4","First step?","Stand in front of it.","The knight blocks the pawn, and no pawn can chase it away. An engine finds quiet moves just as good, but this one shows the plan.","a2a3 h2h3 d1d2 d1d3 f1e1"],
+  ["q","Which trades would you like now?",["Small pieces first, keeping a rook and maybe the queen","None"],0,"The side with the lonely pawn needs active pieces. With fewer of them only the weakness is left, and your rooks can line up against it.","d1 f1 d5"],
+  ["q","What does the pawn give its owner?",["Nothing","Room for his pieces, and the chance to push it"],1,"That is why you block it first. If it gets to move forward, the weakness can turn into an attack."]],
+  p:"Block it, trade the small pieces, then attack it. If the pawn is yours, keep the pieces on and look for the push."}]},
+{t:"Change your advantage",s:"Good trades and good habits",L:[
  {id:"fischer",t:"Give one good thing for a better one",s:"Fischer against Petrosian, Buenos Aires 1971",you:"w",S:[
   ["pos","r4k2/r2b1ppp/p4n2/2NpR3/1P6/3B1P2/P5PP/R5K1 w - - 3 22","You are Bobby Fischer. The knight on c5 is a wonderful piece, and Black's bishop on d7 looks passive.","c5 d7"],
   ["q","Which Black piece holds the position together?",["The bishop on d7","The rook on a8","The knight on f6"],0,"The bishop covers c8, where a rook might want to enter, and it can go to b5 to shield the a6 pawn. It looks poor, but it does a lot of work.","d7 b5 c8"],
@@ -2714,32 +3075,45 @@ const BK_GELFAND=[
   ["m","Nxb4","Black grabs a pawn and allows the end. He was lost anyway."],
   ["f","Bc4","Finish.","Bring the bishop.","Black resigned. The rooks and the bishop will give mate soon. A rook to h7 would have won as well.","f7h7 b7e7 f7g7 d3f1"]],
   p:"Do not fall in love with a good piece. Ask what you get for it. A small advantage is useful only if you can turn it into something bigger."},
- {id:"cohn",t:"Know which ending you want",s:"Cohn against Rubinstein, St Petersburg 1909",you:"b",S:[
-  ["pos","8/pp2kppp/4p3/8/1Pr5/P3PP2/3K1P1P/2R5 b - - 1 24","You are Rubinstein, with Black. White has just offered to trade the last rooks. Each side has six pawns.","c1 c4"],
-  ["q","Before you trade, compare the pawns. Which side has a lasting weakness?",["White: the h-pawn is alone and the f-pawns are doubled","Black: the a-pawn is on its first square"],0,"White's pawn on h2 has no pawn beside it to guard it. If your king gets there, White's king must stay and watch it for ever.","h2 f2 f3"],
-  ["f","Rxc1","So, trade or keep the rooks?","A weak pawn is hardest to guard when only kings are left.","Black changes a small plus with rooks into a big one without them."],
-  ["m","Kxc1",""],
-  ["f","Kf6","Begin the walk.","The king goes to the side where the weak pawn is.","White's king is too slow to stop it.","h7h5 h7h6"],
-  ["m","Kd2",""],
-  ["f","Kg5","Keep going.","One more step up the board.","Next comes h4."],
-  ["m","Ke2",""],
-  ["f","Kh4","And again.","Toward h3.","The king arrives in time."],
-  ["m","Kf1",""],
-  ["f","Kh3","Attack the pawn.","Stand next to it.","White's king has to guard h2 now.","b7b5 e6e5 g7g5"],
-  ["m","Kg1",""],
-  ["q","Where can White's king move from now on?",["Anywhere","Only between g1 and h1"],1,"If it leaves, the h2 pawn falls. So Black has all the time in the world to push his pawns.","g1 h1 h2"],
-  ["f","e5","Use the time.","Stop White's f-pawns from moving up.","Black takes space first. Order matters little, because White can only shuffle.","b7b5 g7g5 f7f6 g7g6"],
-  ["m","Kh1",""],["m","b5","This holds White's a- and b-pawns with one pawn."],["m","Kg1",""],["m","f5",""],["m","Kh1",""],["m","g5",""],["m","Kg1",""],["m","h5",""],["m","Kh1","Black has brought up his whole pawn chain while White moved the king back and forth."],
-  ["f","g4","Open the way.","Attack f3.","Black wants to make a passed pawn, or break up the pawns around the king.","e5e4 h5h4 a7a6"],
-  ["m","e4","White tries to break free."],
-  ["f","fxe4","Take.","With the f-pawn.","Taking on f3 at once would not be as clean.","f5f4"],
-  ["m","fxe4",""],
-  ["f","h4","Bring up the next pawn.","It supports ...g3.","The two pawns march together.","a7a6 h3h4"],
-  ["m","Kg1",""],
-  ["f","g3","Break through.","Push the g-pawn at White's last cover.","White has to take.","a7a6"],
-  ["m","hxg3",""],
-  ["f","hxg3","Take back.","With the h-pawn.","White resigned. If the f-pawn takes, Black's king takes back and then walks over to win the pawn on e4."]],
-  p:"Trading pieces changes the game, so look at the pawns first. Trade when your king and pawns will be better in what is left."}]}];
+ {id:"cash",t:"Cash in at the right moment",s:"Two kinds of advantage",you:"w",S:[
+  ["q","Some advantages last, and others melt away. Which one of these melts?",["An extra pawn","A better pawn structure","A lead in development"],2,"Your opponent will bring out his pieces sooner or later. So use a lead in time at once, or turn it into something that stays."],
+  ["pos","5k2/5r2/3K1R2/4P3/8/8/8/8 w - - 0 1","This position was made for Peck. You are a pawn up with rooks, and you have seen that such endings are often drawn.","f6 f7"],
+  ["f","Rxf7+","Change the kind of advantage.","Trade the rooks.","You give up the active rook and get a pawn ending that you can count to the end.","d6e6"],
+  ["m","Kxf7",""],
+  ["f","Kd7","Now help the pawn.","Your king has to control the squares in front of it.","The Black king cannot stop the pawn any more. A small, unclear plus has become a sure win.","e5e6"],
+  ["q","When should you change one advantage into another?",["As soon as you can","When the new one is easier to use"],1,"Do not hold on to an old plan only because it was yours. After every trade, look at the position as if you saw it for the first time."]],
+  p:"Use quick advantages quickly. Turn lasting ones into something simpler when the moment is right."},
+ {id:"think",t:"Think like a careful player",s:"Good habits at the board",you:"w",S:[
+  ["pos","r4rk1/ppb2ppp/2pq4/8/3P4/2P1B3/PP1Q1PPP/R4RK1 w - - 0 1","This position was made for Peck. Black has just put his queen in front of his bishop. Before you do anything of your own, stop and look.","d6 c7 h2"],
+  ["q","What does Black want?",["To take on h2 with mate","To attack d4"],0,"The bishop on c7 stands behind the queen. After ...Qxh2 your king has no way out.","h2 d6 c7"],
+  ["f","g3","Deal with it.","Close the line with a pawn.","The line is shut, and your king is safe. Pushing the f-pawn also works. Putting the bishop on f4 loses it, because the queen simply takes.","f2f4"],
+  ["q","Your opponent plays something you did not expect. What do you do first?",["Answer quickly to look confident","Take a moment, and look at the new position calmly"],1,"Most mistakes come right after a surprise. Settle down first, then decide."],
+  ["q","You have checked a move properly, and it works. What now?",["Play it","Check everything again two or three times"],0,"Time you spend checking twice is missing later, when the hard decisions come. Look carefully once, and trust it."],
+  ["q","A computer shows you a better move after the game. What is worth asking?",["Why it is better, and what I could have noticed","Nothing, just remember the move"],0,"You cannot take the computer to the board, but you can take an idea. Old master games are good for this too, because their plans are easy to follow."]],
+  p:"Look for the threat, stay calm after a surprise, decide once, and learn the reason behind each move."}]}];
+/* Ideas found in each book, in the book's order, with the lesson that teaches each: [idea, lesson id]. "out" lists what is left out and why. */
+const BK_IDEAS={
+lasker:{list:[
+["Count attackers and defenders before you capture","count"],["Use your cheapest piece first when you take","worth"],["Take away or overload a guard","loose"],["Chase a guard away","chase"],["Shut a king in with its own pieces","smother"],["Attack a pinned piece again","pin"],
+["Piece values, and two small pieces against a rook","worth"],["Bishop against knight, and the two bishops","bish"],
+["Every lost move counts","lostmove"],["Development beats material","opera"],["Castle before the centre opens","efile"],["Fight for the centre with a pawn","d5"],["Hold and use the centre","centre"],["When to decline a gambit","gambit"],["Keep the centre pawn or give it up","ruy"],["Attack a pawn chain at its base","chain"],["Open files for rooks, and the c-pawn before the knight","rooks"],["Do not cling to an extra pawn","cling"],
+["Trade pieces when you are ahead","ahead"],["Mate with a rook","rmate"],["Bishop endings and the colour of the corner","corner"],["The opposition, to draw","oppdraw"],["The opposition, to win","oppwin"],["Spare pawn moves","spare"],["The pawn at the edge","rookpawn"],["Counting a pawn race","race"],["The pawn breakthrough","brk"],["The far-away passed pawn","distant"],["The king as a fighter","kingup"],["Doubled pawns and useless majorities","crippled"],["Bishops of the same or opposite colour, and knights","minor"],["Rooks behind passed pawns","behind"],["Drawing a rook ending a pawn down","philidor"],["Queen against a pawn","qpawn"],
+["Choose a target that cannot run","target"],["The backward pawn","backward"],["Pawn moves near the king, and the h3 target","h3"],["Holes on f6 and h6","holes"],["Do not burn your bridges","burn"],["Broken pawns in return for an open file","comp"],["Take the open file","file"],["A way out for the king","backrow"],["Answer a side attack in the centre","flank"]],
+out:["The rules of chess and how to write moves. Peck teaches those elsewhere or does it for you.","The full bishop and knight mate. You get the last move and the idea of the right corner.","The complete games in the second half of the book. Their ideas are here, but not every game with every note."]},
+timman:{list:[
+["Is the attack ready? Count attackers and defenders","ready"],["Remove the king's best guard","guard"],["Build up slowly and keep the king in the middle","sax"],
+["Give a pawn to block or open lines","line"],["Keep the initiative","reti"],["Punish wasted moves in an open centre","andersson"],
+["An outpost, and a rook along the third row","lift"],["Give a rook for a small piece","shield"],["Bring every piece, even the king","short"],["Pawn storms with kings on opposite sides","storm"],
+["Stop the king from castling","stopcastle"],["Open a file to the king","polgar"],["Quiet moves in the middle of an attack","polgar"],["Give a bishop on e6","pull"],["Two bishops, and the pawn move that wakes them","portisch"],
+["Cut off or lure away a defender","cut"],["Turn an attack into a won ending","cut"],["Hunt the king","hunt"],["Defend calmly","calm"]],
+out:["Timman's own notes, move by move. The book is under copyright, and those notes are the reason to own it.","His full set of games and opening lines, for the same reason. A few well-known games are here, and other examples are Peck's own.","His stories about the players."]},
+gelfand:{list:[
+["Improve a little on every move","squeeze"],["Stop a weak pawn, then win it","weak"],["Two weaknesses are too many","bait"],["Counter-threat before retreat","counter"],
+["Ask what your opponent wants","stop"],["Break out before it is too late","free"],["Keep the tension until a trade helps you","free"],["Why long defence is tiring","free"],
+["What space means","space"],["Keep a file for later","unzicker"],["Which trades suit the side with space","fort"],["Fortresses: do not lock everything","fort"],
+["Choose the ending by its pawns","cohn"],["Shut a piece out","bury"],["Wake up a sleeping bishop","free"],["The isolated pawn, for and against","iso"],
+["Swap one advantage for another","fischer"],["Advantages that last and ones that melt","cash"],["Cash in at the right moment","cash"],["Spot the threat, stay calm, decide once","think"],["Understand the move before you ask the engine","think"]],
+out:["Gelfand's own notes, move by move. The book is under copyright, and those notes are the reason to own it.","His full set of games and opening lines, for the same reason. A few well-known games are here, and other examples are Peck's own.","His memories of tournaments and teachers."]}};
 const bookRender={lasker:guided({p:'lk',v:'lasker',k:'lask',units:LK_UNITS}),timman:guided({p:'ta',v:'timman',k:'books',units:BK_TIMMAN}),gelfand:guided({p:'ge',v:'gelfand',k:'books',units:BK_GELFAND})};
 
 window.addEventListener('hashchange',route);
