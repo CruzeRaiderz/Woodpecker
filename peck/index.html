@@ -40,8 +40,8 @@ h2{font-size:clamp(26px,3.6vw,38px);margin-bottom:10px}h3{font-size:19px;margin:
 </style>
 <header class="top">
   <a class="brand" href="#puzzles"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 27V12c0-4 3-7 7-7 3 0 5 1.5 6 4l6 2-6 1.5c-.5 1-1.3 1.8-2.3 2.3L19 27z" fill="currentColor"/><path d="M14 5.5c1-2 3.6-3 6-2.2-1.3.3-2.3 1-3 2.2z" fill="var(--red)"/><circle cx="18" cy="9" r="1.2" fill="var(--bg)"/></svg>Peck</a>
-  <nav class="nav" aria-label="Views"><a href="#puzzles" data-v="puzzles">Puzzles</a><a href="#practice" data-v="practice">Practice</a><a href="#board" data-v="board">Board</a><a href="#grow" data-v="grow">Grow</a><a href="#streak" data-v="streak">Streak</a><a href="#games" data-v="games">My games</a><a href="#openings" data-v="openings">Openings</a><a href="#lasker" data-v="lasker">Lasker</a></nav>
-  <select class="navsel" id="navSel" aria-label="Go to"><option value="puzzles">Puzzles</option><option value="practice">Practice</option><option value="board">Board</option><option value="grow">Grow</option><option value="streak">Streak</option><option value="games">My games</option><option value="openings">Openings</option><option value="lasker">Lasker</option></select>
+  <nav class="nav" aria-label="Views"><a href="#puzzles" data-v="puzzles">Puzzles</a><a href="#practice" data-v="practice">Practice</a><a href="#board" data-v="board">Board</a><a href="#grow" data-v="grow">Grow</a><a href="#streak" data-v="streak">Streak</a><a href="#games" data-v="games">My games</a><a href="#openings" data-v="openings">Openings</a><a href="#lasker" data-v="lasker">Lasker</a><a href="#books" data-v="books">Book studies</a></nav>
+  <select class="navsel" id="navSel" aria-label="Go to"><option value="puzzles">Puzzles</option><option value="practice">Practice</option><option value="board">Board</option><option value="grow">Grow</option><option value="streak">Streak</option><option value="games">My games</option><option value="openings">Openings</option><option value="lasker">Lasker</option><option value="books">Book studies</option></select>
   <div class="hud"><span id="hudStreak"></span><span class="hearts" id="hudHearts"></span></div>
 </header>
 <main>
@@ -341,8 +341,8 @@ textarea.optxt{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;
 .lkch button:focus-visible{outline:3px solid #1e78ff;outline-offset:2px}
 .lkch .yes{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}.lkch .no{color:var(--mut);text-decoration:line-through}
 .sq.eye::before{content:"";position:absolute;inset:0;border:4px solid #1e78ff;opacity:.75;pointer-events:none}
-#lkView .trainer{scroll-margin-top:66px}.lkcard small{color:var(--mut)}
-@media(max-width:900px){#lkView .trainer{gap:10px}#lkView .pan{gap:10px}#lkBtns{order:-2}#lkCard{order:-1}#lkBtns .b{padding:10px 13px}}
+.lkview .trainer{scroll-margin-top:66px}.lkcard small{color:var(--mut)}
+@media(max-width:900px){.lkview .trainer{gap:10px}.lkview .pan{gap:10px}.lkbtns{order:-2}.lkcard{order:-1}.lkbtns .b{padding:10px 13px}}
 </style>
 <section id="v-lasker" class="band" hidden>
   <div id="lkPick">
@@ -363,14 +363,37 @@ textarea.optxt{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;
     <p class="lkintro">The book writes moves the old way: e4 is P-K4, and Nf3 is Kt-KB3. Squares are named after the piece that starts on that column, and each side counts rows from its own end.</p>
     <label class="sw"><input type="checkbox" id="lkOld"> Show the book's way of writing next to each move</label>
   </div>
-  <div id="lkView" hidden>
+  <div id="lkView" class="lkview" hidden>
     <div class="trainer">
       <div class="bw"><div id="lkBoard" class="board" aria-label="Lesson board"></div></div>
       <div class="pan">
         <div><b id="lkName" style="font-size:19px"></b><br><small class="note" id="lkSub"></small></div>
         <div class="meter" aria-hidden="true"><i id="lkBar" style="width:0"></i></div>
         <div class="lncard lkcard" id="lkCard" aria-live="polite"></div>
-        <div class="btns" id="lkBtns"></div>
+        <div class="btns lkbtns" id="lkBtns"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ============ BOOK STUDIES (guided lessons, same engine as Lasker) ============ -->
+<section id="v-books" class="band" hidden>
+  <div id="bkPick">
+    <h2>Book studies</h2>
+    <p class="lkintro">Short lessons on the big ideas in two modern chess books. One is about attacking the king, the other about making small advantages grow. You play the moves on the board, and each one tells you why.</p>
+    <div class="btns"><button class="b p" id="bkGo"></button><span class="lbl" id="bkCount"></span></div>
+    <div class="lkunits" id="bkUnits"></div>
+    <h3>Where these come from</h3>
+    <p class="lkintro">The ideas follow Jan Timman's <i>On the Attack</i> (New In Chess, 2006) and Boris Gelfand's <i>Positional Decision Making in Chess</i> (Quality Chess, 2015, with Jacob Aagaard). The explanations are Peck's own, and nothing is quoted. Peck also added a few games and practice positions that are not from the books. The key moves were checked with a modern chess engine.</p>
+    <p class="lkintro">Peck is not connected with the authors or publishers. The books go much deeper, so buy them if you enjoy these lessons.</p>
+  </div>
+  <div id="bkView" class="lkview" hidden>
+    <div class="trainer">
+      <div class="bw"><div id="bkBoard" class="board" aria-label="Lesson board"></div></div>
+      <div class="pan">
+        <div><b id="bkName" style="font-size:19px"></b><br><small class="note" id="bkSub"></small></div>
+        <div class="meter" aria-hidden="true"><i id="bkBar" style="width:0"></i></div>
+        <div class="lncard lkcard" id="bkCard" aria-live="polite"></div>
+        <div class="btns lkbtns" id="bkBtns"></div>
       </div>
     </div>
   </div>
@@ -801,10 +824,10 @@ function renderGames(){const L=D.games;$('gList').innerHTML=L.length?'<table cla
   return'<tr><td><a href="'+esc(g.url)+'" target="_blank" rel="noopener">vs '+esc(g.opp)+'</a> <small class="note">'+esc(new Date(g.date).toLocaleDateString())+'</small></td><td>'+esc(g.played)+'</td><td>'+esc(g.kind)+'</td><td>'+(r?'due '+(r.due<=today()?'today':esc(r.due)):'cleared')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="empty">Nothing imported yet.</p>'}
 
 /* ---------- routing ---------- */
-const VIEWS=['puzzles','practice','board','grow','streak','games','openings','lasker'];
+const VIEWS=['puzzles','practice','board','grow','streak','games','openings','lasker','books'];
 function route(){const v=(location.hash||'#puzzles').slice(1);view=VIEWS.includes(v)?v:'puzzles';
   for(const k of VIEWS)$('v-'+k).hidden=k!==view;$('navSel').value=view;document.querySelectorAll('.nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===view));
-  hud();if(view==='puzzles')renderHome();if(view==='grow')renderGrow();if(view==='streak')renderStreak();if(view==='games')renderGames();if(view==='openings')renderOpenings();if(view==='board')fbRender();if(view==='lasker')lkRender();
+  hud();if(view==='puzzles')renderHome();if(view==='grow')renderGrow();if(view==='streak')renderStreak();if(view==='games')renderGames();if(view==='openings')renderOpenings();if(view==='board')fbRender();if(view==='lasker')lkRender();if(view==='books')bkRender();
   if(view==='practice'&&!G.kind){if(activeSet())startCycle();else{G.pos=Chess.parse(START);G.orient='w';drawBoard();buttons({home:true})}}}
 
 /* ================= Openings: repertoire builder, drills, gap finder ================= */
@@ -2262,9 +2285,10 @@ const LK_UNITS=[
   ["m","a3",""],
   ["f","Rfb8","Make the file yours for good.","Bring the other rook.","White's pieces are tied to their pawns. Lasker later won a pawn this way, which was enough to win the ending.","g7g6 c7c5 f8d8"]],
   p:"Rooks belong on open files. The first side to take one can attack pawns from the side and tie the other pieces down."}]}];
-if(!D.lask)D.lask={done:{},old:false};
+/* The lesson player. cfg: p = id prefix, v = view name, k = key in the saved data, units = the lessons. Returns the render function. */
+function guided(cfg){if(!D[cfg.k])D[cfg.k]={done:{},old:false};
 const LK={l:null,sel:-1,drag:null,bad:-1};
-const LKL=LK_UNITS.flatMap(u=>u.L.map((l,i)=>Object.assign(l,{u,i})));
+const LKL=cfg.units.flatMap(u=>u.L.map((l,i)=>Object.assign(l,{u,i})));
 /* position before (a) and after (b) every step; k.stop marks the steps the reader pauses on */
 for(const l of LKL){let p=Chess.parse(START);l.k=l.S.map(s=>{const a=p;let m=null;if(s[0]==='pos')p=Chess.parse(s[1]==='START'?START:s[1]);else if(s[0]==='m'||s[0]==='f'){m=Chess.bySan(p,s[1]);p=Chess.make(p,m)}return{a,b:p,m}});
   l.S.forEach((s,i)=>{const nx=l.S[i+1];l.k[i].stop=!(s[0]==='m'&&nx&&(!s[2]||nx[0]==='f'))})}
@@ -2275,8 +2299,8 @@ const lkPos=()=>{const L=LK.l,k=L.d.k[L.at];return lkOpen()&&L.d.S[L.at][0]==='f
 function lkOldSan(p,m){const F=['QR','QKt','QB','Q','K','KB','KKt','KR'],N={p:'P',n:'Kt',b:'B',r:'R',q:'Q',k:'K'};let s;
   if(m.castle)s='Castles'+(m.castle==='q'?' QR':'');else s=N[m.piece]+(m.captured?'x'+N[m.captured]:'-'+F[m.to&7]+(p.turn==='w'?(m.to>>3)+1:8-(m.to>>3)));
   const q=Chess.make(p,m);return s+(Chess.isMate(q)?' mate':Chess.inCheck(q)?'ch':'')}
-const lkMove=(p,m)=>'<b>'+p.full+(p.turn==='w'?'. ':'… ')+esc(Chess.san(p,m))+'</b>'+(D.lask.old?' <small>in the book: '+lkOldSan(p,m)+'</small>':'');
-function lkDraw(){const b=$('lkBoard'),L=LK.l,p=lkPos(),s=L.d.S[L.at],o=L.d.you,open=lkOpen();
+const lkMove=(p,m)=>'<b>'+p.full+(p.turn==='w'?'. ':'… ')+esc(Chess.san(p,m))+'</b>'+(D[cfg.k].old?' <small>in the book: '+lkOldSan(p,m)+'</small>':'');
+function lkDraw(){const b=$(cfg.p+'Board'),L=LK.l,p=lkPos(),s=L.d.S[L.at],o=L.d.you,open=lkOpen();
   let last=null;for(let i=open&&s[0]==='f'?L.at-1:L.at;i>=0&&L.d.S[i][0]!=='pos';i--)if(L.d.k[i].m){last=L.d.k[i].m;break}
   const mk=s[0]==='pos'?s[3]:s[0]==='q'&&!open?s[5]:'',eye=(mk||'').split(' ');
   const to=LK.sel>=0?Chess.legal(p).filter(m=>m.from===LK.sel).map(m=>m.to):[],chk=Chess.inCheck(p)?p.b.indexOf(p.turn==='w'?'K':'k'):-1;let h='';
@@ -2286,13 +2310,13 @@ function lkDraw(){const b=$('lkBoard'),L=LK.l,p=lkPos(),s=L.d.S[L.at],o=L.d.you,
     h+='<button class="'+cls.join(' ')+'" data-i="'+i+'" aria-label="'+name+(pc?' '+(Chess.colorOf(pc)==='w'?'white ':'black ')+({k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'})[pc.toLowerCase()]:'')+'">'+(pc?'<span class="pc">'+pieceSVG(pc)+'</span>':'')
       +(vr===7?'<span class="co f">'+name[0]+'</span>':'')+(vf===0?'<span class="co r">'+name[1]+'</span>':'')+'</button>'}
   b.innerHTML=h}
-function lkRender(){if(view!=='lasker')return;const L=LK.l;$('lkPick').hidden=!!L;$('lkView').hidden=!L;
-  if(!L){const n=LKL.filter(l=>D.lask.done[l.id]).length,nx=LKL.find(l=>!D.lask.done[l.id]);
-    $('lkGo').textContent=nx?(n?'Continue: ':'Start: ')+nx.t:'Start again from the first lesson';$('lkCount').textContent=n+' of '+LKL.length+' lessons done';$('lkOld').checked=!!D.lask.old;
-    $('lkUnits').innerHTML=LK_UNITS.map((u,i)=>'<section><h3>'+(i+1)+'. '+esc(u.t)+'</h3><p>'+esc(u.s)+'</p><div class="mvlist">'+u.L.map(l=>{const d=D.lask.done[l.id];
+function lkRender(){if(view!==cfg.v)return;const L=LK.l;$(cfg.p+'Pick').hidden=!!L;$(cfg.p+'View').hidden=!L;
+  if(!L){const n=LKL.filter(l=>D[cfg.k].done[l.id]).length,nx=LKL.find(l=>!D[cfg.k].done[l.id]);
+    $(cfg.p+'Go').textContent=nx?(n?'Continue: ':'Start: ')+nx.t:'Start again from the first lesson';$(cfg.p+'Count').textContent=n+' of '+LKL.length+' lessons done';if($(cfg.p+'Old'))$(cfg.p+'Old').checked=!!D[cfg.k].old;
+    $(cfg.p+'Units').innerHTML=cfg.units.map((u,i)=>'<section><h3>'+(i+1)+'. '+esc(u.t)+'</h3><p>'+esc(u.s)+'</p><div class="mvlist">'+u.L.map(l=>{const d=D[cfg.k].done[l.id];
       return'<button class="lnrow" data-l="'+LKL.indexOf(l)+'"><span><b>'+esc(l.t)+'</b><small>'+esc(l.s)+'</small></span>'+(d?'<span class="tag'+(d.miss?'':' done')+'">'+(d.miss?d.miss+' missed':'Done')+'</span>':'')+'</button>'}).join('')+'</div></section>').join('');return}
   const l=L.d,s=l.S[L.at],k=l.k[L.at],open=lkOpen(),end=L.at===l.S.length-1&&!open;
-  $('lkName').textContent=l.t;$('lkSub').textContent=l.u.t+' · lesson '+(l.i+1)+' of '+l.u.L.length+' · you have '+(l.you==='w'?'White':'Black');$('lkBar').style.width=Math.round(100*(L.at+(open?0:1))/l.S.length)+'%';
+  $(cfg.p+'Name').textContent=l.t;$(cfg.p+'Sub').textContent=l.u.t+' · lesson '+(l.i+1)+' of '+l.u.L.length+' · you have '+(l.you==='w'?'White':'Black');$(cfg.p+'Bar').style.width=Math.round(100*(L.at+(open?0:1))/l.S.length)+'%';
   /* moves played since the last pause */
   let from=L.at;while(from>0&&!l.k[from-1].stop)from--;let h='';
   if(from<L.at){const ms=l.S.slice(from,L.at).map((x,i)=>[x,l.k[from+i]]),tx=ms.filter(x=>x[0][2]);
@@ -2302,14 +2326,14 @@ function lkRender(){if(view!=='lasker')return;const L=LK.l;$('lkPick').hidden=!!
   else if(s[0]==='q')h+='<p><b>'+esc(s[1])+'</b></p><div class="lkch">'+s[2].map((c,i)=>'<button data-c="'+i+'"'+(open&&!L.no.includes(i)?'':' disabled')+' class="'+(!open&&i===s[3]?'yes':L.no.includes(i)?'no':'')+'">'+esc(c)+'</button>').join('')+'</div>'+(open?'':'<p>'+esc(s[4])+'</p>');
   else h+=open?'<p><b>'+esc(s[2])+'</b></p><p class="note">Play '+(l.you==='w'?'White':'Black')+'\'s move on the board.</p>':(from<L.at?'':'')+'<p>'+lkMove(k.a,k.m)+'</p><p>'+esc(s[4])+'</p>';
   if(L.fb)h+=L.fb;if(end)h+='<p><b>What to remember</b></p><p>'+esc(l.p)+'</p>';
-  $('lkCard').innerHTML=h;const ni=LKL.indexOf(l)+1;
-  $('lkBtns').innerHTML='<button class="b" data-a="back" aria-label="Back one step"'+(L.at?'':' disabled')+'>◀</button>'+(open?(s[0]==='f'?'<button class="b" data-a="hint">Hint</button><button class="b" data-a="show">Show me</button>':''):end?(ni<LKL.length?'<button class="b p" data-a="lesson">Next lesson</button>':'')+'<button class="b" data-a="again">Do it again</button>':'<button class="b p" data-a="next">Next</button>')+'<button class="b" data-a="all">All lessons</button>';
+  $(cfg.p+'Card').innerHTML=h;const ni=LKL.indexOf(l)+1;
+  $(cfg.p+'Btns').innerHTML='<button class="b" data-a="back" aria-label="Back one step"'+(L.at?'':' disabled')+'>◀</button>'+(open?(s[0]==='f'?'<button class="b" data-a="hint">Hint</button><button class="b" data-a="show">Show me</button>':''):end?(ni<LKL.length?'<button class="b p" data-a="lesson">Next lesson</button>':'')+'<button class="b" data-a="again">Do it again</button>':'<button class="b p" data-a="next">Next</button>')+'<button class="b" data-a="all">All lessons</button>';
   lkDraw()}
-function lkStart(i){LK.l={d:LKL[i],at:0,max:0,ok:false,miss:0,missed:false,tries:0,no:[],fb:'',t0:Date.now()};LK.sel=-1;LK.bad=-1;lkRender();if(innerWidth<=900)$('lkView').querySelector('.trainer').scrollIntoView({block:'start'})}
+function lkStart(i){LK.l={d:LKL[i],at:0,max:0,ok:false,miss:0,missed:false,tries:0,no:[],fb:'',t0:Date.now()};LK.sel=-1;LK.bad=-1;lkRender();if(innerWidth<=900)$(cfg.p+'View').querySelector('.trainer').scrollIntoView({block:'start'})}
 function lkGo(d){const L=LK.l;let n=L.at+d;if(d>0&&lkOpen())return;while(n>0&&n<L.d.S.length&&!L.d.k[n].stop)n+=d;if(n<0||n>=L.d.S.length)return;
   if(n>L.max){L.max=n;L.ok=false;L.missed=false;L.tries=0;L.t0=Date.now()}
   L.at=n;L.fb='';L.no=[];LK.sel=-1;LK.bad=-1;lkEnd();lkRender()}
-function lkEnd(){const L=LK.l;if(L.at===L.d.S.length-1&&!lkOpen()&&!L.saved){L.saved=true;const o=D.lask.done[L.d.id];D.lask.done[L.d.id]={d:today(),miss:o?Math.min(o.miss,L.miss):L.miss};save()}}
+function lkEnd(){const L=LK.l;if(L.at===L.d.S.length-1&&!lkOpen()&&!L.saved){L.saved=true;const o=D[cfg.k].done[L.d.id];D[cfg.k].done[L.d.id]={d:today(),miss:o?Math.min(o.miss,L.miss):L.miss};save()}}
 function lkMiss(){const L=LK.l;L.tries++;if(!L.missed){L.missed=true;L.miss++}}
 function lkRight(){const L=LK.l;logTime(Math.min(Date.now()-L.t0,180000),!L.missed);L.ok=true;L.fb='';LK.sel=-1;LK.bad=-1;lkEnd();lkRender();hud()}
 function lkTry(from,to){const L=LK.l,s=L.d.S[L.at],p=lkPos(),want=L.d.k[L.at].m,ms=Chess.legal(p).filter(m=>m.from===from&&m.to===to);if(!ms.length)return false;LK.sel=-1;
@@ -2319,26 +2343,370 @@ function lkTry(from,to){const L=LK.l,s=L.d.S[L.at],p=lkPos(),want=L.d.k[L.at].m,
   LK.bad=to;lkRender();setTimeout(()=>{if(LK.l===L&&LK.bad===to){LK.bad=-1;lkDraw()}},700);return true}
 const lkOwn=i=>{const p=lkPos();return p.b[i]&&Chess.colorOf(p.b[i])===p.turn};
 const lkCan=()=>lkOpen()&&LK.l.d.S[LK.l.at][0]==='f';
-$('lkBoard').addEventListener('pointerdown',e=>{const t=e.target.closest('.sq');if(!t||e.button>0||!lkCan())return;const i=+t.dataset.i;e.preventDefault();
+$(cfg.p+'Board').addEventListener('pointerdown',e=>{const t=e.target.closest('.sq');if(!t||e.button>0||!lkCan())return;const i=+t.dataset.i;e.preventDefault();
   if(LK.sel>=0&&LK.sel!==i&&lkTry(LK.sel,i))return;
-  if(lkOwn(i)){LK.sel=i;LK.drag={from:i,x:e.clientX,y:e.clientY,lift:false,w:t.getBoundingClientRect().width};$('lkBoard').setPointerCapture(e.pointerId)}else LK.sel=-1;lkDraw()});
-$('lkBoard').addEventListener('pointermove',e=>{const d=LK.drag;if(!d)return;const gh=$('ghost');
+  if(lkOwn(i)){LK.sel=i;LK.drag={from:i,x:e.clientX,y:e.clientY,lift:false,w:t.getBoundingClientRect().width};$(cfg.p+'Board').setPointerCapture(e.pointerId)}else LK.sel=-1;lkDraw()});
+$(cfg.p+'Board').addEventListener('pointermove',e=>{const d=LK.drag;if(!d)return;const gh=$('ghost');
   if(!d.lift&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>6){d.lift=true;gh.className='pc';gh.style.width=gh.style.height=(d.w*.94)+'px';gh.innerHTML=pieceSVG(lkPos().b[d.from]);gh.hidden=false;lkDraw()}
   if(d.lift){gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px'}});
-$('lkBoard').addEventListener('pointerup',e=>{const d=LK.drag;if(!d)return;LK.drag=null;$('ghost').hidden=true;
-  if(d.lift){const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest&&el.closest('#lkBoard .sq');if(t&&+t.dataset.i!==d.from&&lkTry(d.from,+t.dataset.i))return}lkDraw()});
-$('lkBoard').addEventListener('pointercancel',()=>{LK.drag=null;$('ghost').hidden=true;lkDraw()});
-$('lkBoard').addEventListener('click',e=>{if(e.detail!==0)return;const t=e.target.closest('.sq');if(!t||!lkCan())return;const i=+t.dataset.i;/* keyboard */
-  if(!(LK.sel>=0&&LK.sel!==i&&lkTry(LK.sel,i))){LK.sel=lkOwn(i)&&LK.sel!==i?i:-1;lkDraw()}const f=document.querySelector('#lkBoard [data-i="'+i+'"]');if(f)f.focus()});
-$('lkCard').onclick=e=>{const b=e.target.closest('button[data-c]');if(!b||!lkOpen())return;const L=LK.l,c=+b.dataset.c;if(c===L.d.S[L.at][3])lkRight();else{lkMiss();L.no.push(c);L.fb='<p class="fb no">Not that one. Try again.</p>';lkRender()}};
-$('lkBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;const L=LK.l,a=b.dataset.a,s=L.d.S[L.at];
+$(cfg.p+'Board').addEventListener('pointerup',e=>{const d=LK.drag;if(!d)return;LK.drag=null;$('ghost').hidden=true;
+  if(d.lift){const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest&&el.closest('#'+cfg.p+'Board .sq');if(t&&+t.dataset.i!==d.from&&lkTry(d.from,+t.dataset.i))return}lkDraw()});
+$(cfg.p+'Board').addEventListener('pointercancel',()=>{LK.drag=null;$('ghost').hidden=true;lkDraw()});
+$(cfg.p+'Board').addEventListener('click',e=>{if(e.detail!==0)return;const t=e.target.closest('.sq');if(!t||!lkCan())return;const i=+t.dataset.i;/* keyboard */
+  if(!(LK.sel>=0&&LK.sel!==i&&lkTry(LK.sel,i))){LK.sel=lkOwn(i)&&LK.sel!==i?i:-1;lkDraw()}const f=document.querySelector('#'+cfg.p+'Board [data-i="'+i+'"]');if(f)f.focus()});
+$(cfg.p+'Card').onclick=e=>{const b=e.target.closest('button[data-c]');if(!b||!lkOpen())return;const L=LK.l,c=+b.dataset.c;if(c===L.d.S[L.at][3])lkRight();else{lkMiss();L.no.push(c);L.fb='<p class="fb no">Not that one. Try again.</p>';lkRender()}};
+$(cfg.p+'Btns').onclick=e=>{const b=e.target.closest('button');if(!b)return;const L=LK.l,a=b.dataset.a,s=L.d.S[L.at];
   if(a==='next')lkGo(1);else if(a==='back')lkGo(-1);else if(a==='again')lkStart(LKL.indexOf(L.d));else if(a==='lesson')lkStart(LKL.indexOf(L.d)+1);else if(a==='all'){LK.l=null;lkRender();scrollTo(0,0)}
   else if(a==='hint'){L.fb='<p>Hint: '+esc(s[3])+'</p>';lkRender()}else if(a==='show'){lkMiss();lkRight()}
-  const f=$('lkBtns').querySelector('[data-a="'+a+'"]')||$('lkBtns').querySelector('.p');if(f&&!f.disabled&&LK.l)f.focus({preventScroll:true})};
-$('lkUnits').onclick=e=>{const b=e.target.closest('button[data-l]');if(b)lkStart(+b.dataset.l)};
-$('lkGo').onclick=()=>{const i=LKL.findIndex(l=>!D.lask.done[l.id]);lkStart(i<0?0:i)};
-$('lkOld').onchange=e=>{D.lask.old=e.target.checked;save()};
-document.addEventListener('keydown',e=>{if(view!=='lasker'||!LK.l||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft'){lkGo(-1);e.preventDefault()}else if(e.key==='ArrowRight'){lkGo(1);e.preventDefault()}});
+  const f=$(cfg.p+'Btns').querySelector('[data-a="'+a+'"]')||$(cfg.p+'Btns').querySelector('.p');if(f&&!f.disabled&&LK.l)f.focus({preventScroll:true})};
+$(cfg.p+'Units').onclick=e=>{const b=e.target.closest('button[data-l]');if(b)lkStart(+b.dataset.l)};
+$(cfg.p+'Go').onclick=()=>{const i=LKL.findIndex(l=>!D[cfg.k].done[l.id]);lkStart(i<0?0:i)};
+if($(cfg.p+'Old'))$(cfg.p+'Old').onchange=e=>{D[cfg.k].old=e.target.checked;save()};
+document.addEventListener('keydown',e=>{if(view!==cfg.v||!LK.l||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft'){lkGo(-1);e.preventDefault()}else if(e.key==='ArrowRight'){lkGo(1);e.preventDefault()}});
+return lkRender}
+/* ================= Book studies: guided lessons ================= */
+/* General ideas from the books named below, taught in Peck's own words. The games are public records; the practice positions marked "made for Peck" are new.
+   Nothing is quoted from the books. Steps use the same format as LK_UNITS. */
+const BK_UNITS=[
+{t:"On the Attack",s:"Ideas from Jan Timman's book: when an attack works, and how to feed it",L:[
+ {id:"ready",t:"Is the attack ready?",s:"The same sacrifice, once right and once wrong",you:"w",S:[
+  ["pos","r1bq1rk1/pp1n1ppp/1n2p3/3pP3/3P4/3B1N2/PP3PPP/R1BQ1RK1 w - - 0 1","This position was made for Peck. An attack works when your pieces can reach the king faster than the defenders can. So look before you jump: who guards the king on g8?","g8"],
+  ["q","How many Black pieces guard the h7 pawn, apart from the king?",["None","One","Two"],0,"No knight on f6 and no bishop nearby. White's bishop on d3 already looks at h7, the knight can jump to g5 and the queen can go to h5. That is three attackers against a lonely king.","h7 d3 g5 h5"],
+  ["f","Bxh7+","Open the king's house.","Give the bishop for the pawn next to the king.","You give a bishop, but the king is pulled out and your next moves come with tempo."],
+  ["m","Kxh7","Black accepts."],
+  ["f","Ng5+","Bring the second attacker with check.","The knight jumps in, and your bishop on c1 protects it.","The queen on d8 can take the knight, but then your bishop takes the queen.","d1c2 d1d3"],
+  ["m","Kg8","The king goes home."],
+  ["f","Qh5","Now the third attacker.","Which square lets the queen threaten mate on h7?","The threat is Qh7, protected by the knight.","d1d3"],
+  ["m","Re8","Black makes a way out by f8. It loses quickly. The best defence was to give up the queen for the knight on g5."],
+  ["f","Qxf7+","The rook has left f7 alone. Use it.","Take with check.","Taking this pawn first closes the escape route.","h5h7"],
+  ["m","Kh8",""],
+  ["f","Qh5+","Go back with check.","Return to the h-file.","Now the king has to step back to g8."],
+  ["m","Kg8",""],
+  ["f","Qh7+","Drive the king out.","Check next to the king, protected by the knight.","Only f8 is left.","h5f7"],
+  ["m","Kf8",""],
+  ["f","Qh8+","Again.","All the way into the corner.","The king has to come to e7."],
+  ["m","Ke7",""],
+  ["f","Qxg7#","Finish it.","Take the pawn on g7.","Checkmate. The e5 pawn and the knight take away the squares around the king."],
+  ["pos","r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/2PB1N2/PP1N1PPP/R1BQ1RK1 w - - 0 1","Another position made for Peck. The White pieces look much the same, and so does the Black king.","h7 f6 e7"],
+  ["q","Should White take on h7 here too?",["Yes, it worked before","No, the defenders are at home"],1,"The knight on f6 guards h7 and h5, and the bishop on e7 stands behind it. After Bxh7+ Black simply takes, and White has given a piece for one pawn. Bring more pieces first.","f6 h7 h5 e7 g5"]],
+  p:"Before you sacrifice, count the pieces that can join the attack in the next two or three moves, and count the defenders. Attack when you have more."},
+ {id:"guard",t:"Trade off the king's guard",s:"The bishop on g7 is worth more than it looks",you:"w",S:[
+  ["pos","r4rk1/1pqbppbp/p1np1np1/7P/4P1P1/1NN1BP2/PPPQ4/2KR3R w - - 0 1","This position was made for Peck. The kings are on opposite sides, so White can push pawns at the Black king without opening his own. The bishop on g7 holds Black's king position together.","g7 g8 h5"],
+  ["f","Bh6","How do you get rid of that bishop?","Your queen on d2 stands behind your bishop on e3.","You offer a trade. The queen backs up the bishop."],
+  ["m","Bxh6","Black agrees. Stepping back to h8 with the bishop was better."],
+  ["f","Qxh6","Take back.","The queen lands right beside the king.","Without the bishop, the dark squares around the king have no guard."],
+  ["m","Rfc8","Black hopes for play on the c-file. This is the mistake. He had to play ...g5, to keep the h-file shut."],
+  ["f","hxg6","Open a road for the rook.","A pawn trade opens the h-file.","Now the rook on h1 and the queen look down the same file at h7.","c3d5"],
+  ["m","fxg6","Black takes back."],
+  ["q","One piece still guards h7. Which one?",["The bishop on d7","The knight on f6","The queen on c7"],1,"The knight on f6 is the last guard. The queen looks along the seventh row, but the pawn on e7 and the bishop on d7 are in her way.","f6 h7"],
+  ["f","Nd5","Attack the last guard.","Put a knight where it hits f6 and the queen as well.","If Black takes the knight, the guard has left. If Black does not, you take the queen on c7.","g4g5"],
+  ["m","Nxd5","The guard leaves."],
+  ["f","Qxh7+","Go in.","The h-file is yours.","The rook on h1 protects the queen.","e4d5 d1d5"],
+  ["m","Kf8",""],
+  ["f","Qh8+","Keep checking.","Into the corner.","The king has to run toward the middle.","h7g6 e4d5"],
+  ["m","Kf7",""],
+  ["f","Rh7+","Bring the rook.","It follows the queen down the h-file.","Every White move is a check, so Black never gets time."],
+  ["m","Ke6",""],
+  ["f","exd5#","A quiet piece gives mate.","Look at your e-pawn.","Checkmate by a pawn. It takes the knight, too."]],
+  p:"Find the piece that holds the king's position together. Trade it or chase it away, then open a file for your rooks."},
+ {id:"polgar",t:"Open a road to the king",s:"Judit Polgar against Berkes, Budapest 2003",you:"w",S:[
+  ["pos","r1bq1rk1/p1pnbpp1/1p2p2p/6N1/3P4/3B1N2/PPPQ1PPP/2KR3R w - - 0 12","You are Judit Polgar. Black has just attacked your knight with the h-pawn. Most players would move it. Polgar was thinking about the h-file.","g5 h6 h1"],
+  ["f","Bh7+","Start with a check.","The knight on g5 protects the square.","The king must go to the corner, onto the h-file.","h2h4"],
+  ["m","Kh8",""],
+  ["f","Be4","Now the bishop finds a better post.","Attack the rook in the corner.","The bishop hits the rook on a8, but that is not the main idea."],
+  ["m","hxg5","Black takes the knight. If White now takes the rook, Black pushes the g-pawn and stands better."],
+  ["f","g4","A quiet move. How do you make sure the h-file will open?","Stop Black's g-pawn from moving on.","White is a knight down and plays a small pawn move. It fixes the pawn on g5, so that h4 will open the file."],
+  ["m","Rb8","The rook leaves the bishop's line."],
+  ["f","h4","Open the file.","Your h-pawn hits g5.","The rook on h1 is about to wake up."],
+  ["m","g6","Black makes room for the king on g7."],
+  ["f","hxg5+","Open it with check.","Take the pawn.","The rook now looks all the way to h8."],
+  ["m","Kg7",""],
+  ["f","Qf4","Bring the queen closer.","She wants to reach the h-file.","From f4 she can reach h2 in one move."],
+  ["m","Bb7","Black offers to trade the strong bishop."],
+  ["f","Rh7+","Now the surprise.","Give a rook to pull the king onto the h-file.","The king has to take it. The other White pieces then arrive with check."],
+  ["m","Kxh7",""],
+  ["f","Qh2+","Check on the open file.","The queen goes to the h-file.","The king has to step back. If he goes to g7, the queen checks on h6 and the last rook follows."],
+  ["m","Kg8",""],
+  ["f","Rh1","No check, but the threat is enough.","Bring your last rook.","White threatens mate on h7 or h8. Black must give up a lot to stop it."],
+  ["m","Bxg5+","Black buys time with a check."],
+  ["f","Nxg5","Take back.","Use the knight.","The mate threat is still there."],
+  ["m","Qxg5+",""],
+  ["f","f4","Answer a check with an attack.","Block with a pawn that also hits the queen.","The queen has to go. If she leaves the attack unanswered, she is lost or the king is mated."],
+  ["m","Qxf4+",""],
+  ["f","Qxf4","Collect the queen.","Take her.","White has won the queen."],
+  ["m","Bxe4",""],
+  ["f","Qxe4","And the bishop.","One more capture.","Black resigned here. White has a queen and a rook against two rooks and a knight, and Black's king still has no cover."]],
+  p:"Rooks need open files. If a file leads to the king, opening it can be worth a piece, as long as all your other pieces can use it."},
+ {id:"portisch",t:"A pawn move that wakes two bishops",s:"Kasparov against Portisch, Nikšić 1983",you:"w",S:[
+  ["pos","2r2rk1/pbq1bppp/1p2p3/n7/2PP4/P2B1N2/1B2QPPP/3R1RK1 w - - 1 17","You are Kasparov. Your bishops on b2 and d3 both point at the Black king, but your own d4 pawn is in the way of one of them. Black's knight on a5 is far from the king.","b2 d3 g8 a5"],
+  ["f","d5","Which move opens the long line for the bishop on b2?","Push the pawn that stands in its way.","A real pawn break: it costs little and both bishops now breathe."],
+  ["m","exd5",""],
+  ["f","cxd5","Keep the lines open.","Take back with the pawn.","The pawn is offered again."],
+  ["m","Bxd5","Black takes it."],
+  ["f","Bxh7+","Two bishops, one king. Begin.","You saw this capture in the first lesson.","The king has to come out, and the rook will take the bishop on d5 next.","f3d4 f1e1 f3h4"],
+  ["m","Kxh7",""],
+  ["f","Rxd5","Win the piece back.","The bishop on d5 has no guard.","Material is level again, and the rook has joined the attack."],
+  ["m","Kg8","The king goes home, but there is a hole on h7."],
+  ["f","Bxg7","Now the second bishop.","Take the other pawn in front of the king.","This is an old idea: both bishops give themselves up to strip the king bare."],
+  ["m","Kxg7",""],
+  ["f","Ne5","Not a check. Which piece is missing?","Bring the knight to the middle, and clear the way for the queen.","The queen can now reach g4. Kasparov does not hurry, because Black's pieces are too far away to help."],
+  ["m","Rfd8",""],
+  ["f","Qg4+","Bring the queen.","Check on the g-file.","The king has to go to f8."],
+  ["m","Kf8",""],
+  ["f","Qf5","Threaten f7.","Line up on the f-file.","The queen and the knight both hit f7.","g4f4"],
+  ["m","f6","Black blocks."],
+  ["f","Nd7+","Use the knight one last time.","A check that forces a trade.","The rook must take, and White's rook gets to the seventh row."],
+  ["m","Rxd7",""],
+  ["f","Rxd7","Take back.","With the rook.","White has a rook and a pawn for two pieces, but the Black king has no cover. Kasparov chased it up the board and won on move 35."]],
+  p:"If your bishops point at the king, look for the pawn move that opens their lines. Then bring the queen and knight before you go hunting."},
+ {id:"andersson",t:"Punish wasted moves",s:"Kasparov against Andersson, Tilburg 1981",you:"w",S:[
+  ["pos","r2qkb1r/n1pp1pp1/4p1bp/1p6/1P1P3P/P3P1P1/1B1N1P2/R2QKB1R w KQkq - 0 14","You are Kasparov. Count Black's moves: the bishop on g6 has moved three times, and the knight has gone to a7, where it does nothing. The king is still in the middle.","g6 a7 e8"],
+  ["f","d5","You are ahead in development. What should you do with the centre?","Open it, even at the cost of a pawn.","When the other king is in the middle, you want open lines. The bishop on b2 now looks at g7 as well.","h4h5"],
+  ["m","exd5",""],
+  ["f","Bg2","Develop with a threat.","The long diagonal is free.","The bishop attacks d5 and looks further down the diagonal.","h4h5"],
+  ["m","c6","Black holds the pawn, and his own pieces get even less room."],
+  ["f","O-O","Make your own king safe first.","One quiet move, and the rook joins too.","White is a pawn down and in no hurry, because Black cannot free himself."],
+  ["m","f6","This shuts out the bishop on b2, but it leaves light squares weak around the king."],
+  ["f","Re1","Prepare to open the e-file.","Put a rook opposite the king.","White wants to play e4. The rook is already waiting behind the pawn.","e3e4 d1g4"],
+  ["m","Be7",""],
+  ["f","Qg4","Bring the queen.","She attacks the bishop on g6.","Black's king has to look after his own bishop.","e3e4"],
+  ["m","Kf7",""],
+  ["f","h5","Push the bishop away.","Use the h-pawn.","The bishop goes to h7, and the g6 square is yours.","e3e4"],
+  ["m","Bh7",""],
+  ["f","e4","Everything is ready. Break through.","Push the pawn your rook stands behind.","The file opens with all of White's pieces in place.","d2b3 a1d1"],
+  ["m","dxe4",""],
+  ["f","Bxe4","Take with a trade.","Remove the piece that guards g6.","When the bishops go, nobody guards the light squares.","a1d1 e1e4"],
+  ["m","Bxe4",""],
+  ["f","Nxe4","Bring the knight in.","Take back toward the king.","The knight looks at f6.","g4e4 e1e4"],
+  ["m","Nc8","The sleepy knight tries to come back."],
+  ["m","Rad1","White's last piece comes into play."],
+  ["m","Ra7",""],
+  ["f","Nxf6","Every White piece is working. Now sacrifice.","Take the pawn that holds Black's position together.","The bishop on b2 and the rook on e1 stand behind this. An engine finds other wins here too, but this is the clearest to understand.","g4g6 e1e3 b2d4 b2c1 e4d2 g4f5"],
+  ["m","gxf6",""],
+  ["f","Qg6+","Use the weak square.","The queen goes to g6 with check.","The king has to go to f8."],
+  ["m","Kf8",""],
+  ["f","Bc1","Change direction. Which line is open now?","Aim the bishop at h6.","The bishop has nothing left to do on b2, so it switches to the other diagonal.","e1e7"],
+  ["m","d5",""],
+  ["m","Rd4","The rook heads for g4."],
+  ["m","Nd6",""],
+  ["f","Rg4","Add one more attacker.","The rook goes to the g-file.","Queen and rook stand together on the g-file. White is still in no hurry.","c1h6"],
+  ["m","Nf7",""],
+  ["f","Bxh6+","Take with check.","The bishop's new diagonal pays off.","The h-pawn is ready to run as well.","g6g7"],
+  ["m","Ke8",""],
+  ["f","Bg7","Finish quietly.","Attack the rook in the corner and clear the h-pawn's path.","Black resigned. He has no good way to stop the h-pawn and save his pieces.","h6e3"]],
+  p:"A lead in development does not last. When the other side has wasted moves and the king is still in the middle, open the centre at once."},
+ {id:"sax",t:"Keep the king in the middle",s:"Karpov against Sax, Linares 1983",you:"w",S:[
+  ["pos","r3k2r/pp2bpp1/2bp1n1p/q3p3/4P1PP/2NQB3/PPP2P2/R3KBR1 w Qkq - 4 14","You are Karpov. Black's king has not castled yet. If Black gets time to do it, White's attack will be much harder.","e8"],
+  ["f","O-O-O","Bring your king to safety and a rook to the centre in one move.","Castle on the queen's side.","The rook lands on the d-file, facing Black's weak pawn."],
+  ["m","Nxe4","Black starts a small combination."],
+  ["f","Nxe4","Take.","With the knight.","White is a piece up for a moment."],
+  ["m","d5","A fork. Black will win the piece back."],
+  ["m","Qb3","Karpov lets it go. The engine likes a knight retreat to d2 even more, but Karpov wants the initiative."],
+  ["m","dxe4",""],
+  ["f","Bc4","Black wants to castle. Stop it.","Attack f7.","If Black castles now, White's pawns open the g-file quickly. So Black guards f7 with the rook, and gives up castling on that side.","g4g5"],
+  ["m","Rf8","The king is stuck in the middle for some time."],
+  ["f","Rd5","A big idea: which piece could you give to keep the king there?","Offer a rook right in the centre, in front of your own bishop.","If the bishop takes the rook, Black has lost the piece that guards his light squares. An engine also likes g5, but this move shows the idea best.","g4g5 h4h5 a2a3"],
+  ["m","Bxd5",""],
+  ["f","Bxd5","Take back.","With the bishop.","White has a bishop for a rook, and the bishop rules the light squares. No Black piece can challenge it."],
+  ["m","Rd8",""],
+  ["f","Bc4","Black attacked the bishop. Keep it on its good line.","Step back and still look at f7.","White could take a pawn here, but keeping the grip is better."],
+  ["m","Bb4","Black threatens a check on d2 and makes room for his king on e7."],
+  ["f","c3","Shut the bishop out.","One pawn move meets the threat.","The bishop is attacked, and d2 is safe again."],
+  ["m","b5",""],
+  ["m","Be2","White does not grab the bishop, because then Black's queen and rook would come to life."],
+  ["m","Bd6",""],
+  ["f","Qd5","Put the queen on the best square on the board.","The middle, on a light square.","She looks in every direction. Nothing of Black's can chase her away.","e2b5"],
+  ["m","Ke7",""],
+  ["f","Bc5","A small combination.","Offer a trade on a dark square.","The bishop that guards e5 has to give way.","c1b1 c1c2 g4g5"],
+  ["m","Bxc5",""],
+  ["f","Qxe5+","Take with check.","The e5 pawn has lost its guard.","The king is dragged further out."],
+  ["m","Kd7",""],
+  ["f","Qxc5","Win the bishop back.","It stands alone on c5.","White has only a bishop for a rook, but the Black king is in the open. Karpov kept checking and hunted it down on move 39."]],
+  p:"A king in the middle is a target for as long as it stays there. It can be worth giving a rook for a bishop to keep it there."},
+ {id:"short",t:"The king joins the attack",s:"Short against Timman, Tilburg 1991",you:"w",S:[
+  ["pos","r1b1r1kb/2p2p1p/1pq1p1pB/p3P3/P1P4Q/5N1P/2P2PP1/R2R2K1 w - - 4 24","You are Nigel Short, and your opponent is Jan Timman, the author himself. His book mentions this loss but leaves the game out. White's pawn on e5 cuts Black's pieces off from their king.","e5 h8 c8"],
+  ["f","Rd8","Take over the open file.","Put the rook as deep as you can.","The rook ties Black's pieces to the back row.","d1d4 d1d3 d1d2 d1e1"],
+  ["m","Bb7",""],
+  ["f","Rad1","Bring the other rook.","Double on the d-file.","Now White owns the only open file."],
+  ["m","Bg7",""],
+  ["f","R8d7","Go to the seventh row.","The rook on d8 steps back one square.","From d7 the rook attacks f7 and c7."],
+  ["m","Rf8","Black guards f7."],
+  ["f","Bxg7","Trade off the king's guard.","You know this idea from the second lesson.","The dark squares around the king are now weak.","h4g5"],
+  ["m","Kxg7",""],
+  ["m","R1d4","The second rook stands ready to swing across."],
+  ["m","Rae8",""],
+  ["f","Qf6+","Occupy the weak square.","The pawn on e5 protects it.","The queen and pawn lock the king in. She threatens mate as soon as a helper reaches g7 or h6.","h4g5 g1h2 g1h1 c2c3"],
+  ["m","Kg8",""],
+  ["m","h4","White gains space on the king's side."],
+  ["m","h5","Black stops the pawn."],
+  ["q","White needs one more piece on h6 to give mate on g7. Black can hardly move without losing something. Which White piece has nothing else to do?",["The rook on d4","The knight on f3","The king"],2,"The king! That sounds mad, but Black's queen and rooks are tied down, so they cannot spare the time to trouble it.","g1 h6 g7"],
+  ["f","Kh2","Start walking.","One step up and to the side.","There is no rush. Black can only wait.","f6f4 d4d2 c2c3 d4d3 d4d1"],
+  ["m","Rc8",""],
+  ["f","Kg3","Go on.","Toward g5.","The White king is safer here than the Black king is at home.","f6f4"],
+  ["m","Rce8",""],
+  ["f","Kf4","And again.","One more step up the board.","From f4 the king can reach g5.","f6f4"],
+  ["m","Bc8","Black attacks the rook on d7, but it is too late."],
+  ["f","Kg5","The last step.","Next to the h6 square.","Black resigned. The king goes to h6 and the queen mates on g7. Black can only delay it."]],
+  p:"When the attack needs one more piece, ask which one is doing nothing. Only use the king when the other side has no way to check it."}]},
+{t:"Positional Decision Making in Chess",s:"Ideas from Boris Gelfand's book: small advantages, and how to choose between them",L:[
+ {id:"space",t:"What space really means",s:"Pawns that take squares away",you:"w",S:[
+  ["pos","r1bq1rk1/pp2bppp/3p1n2/2nPp3/2P1P3/2N2N2/PPQ1BPPP/R1B2RK1 w - - 0 1","This position was made for Peck. Having space is not about how far your pawns have gone. It is about which squares they take from the other side's pieces.","d5"],
+  ["q","Which two squares does the pawn on d5 take away from Black's pieces?",["c6 and e6","c5 and e5","d6 and d7"],0,"A pawn attacks one step ahead on each side. Black's knights and bishop would love c6 and e6, but the pawn could take them there.","d5 c6 e6"],
+  ["q","Black's knight on c5 stands well. Which White pawn could drive it away?",["The a-pawn","The b-pawn","The g-pawn"],1,"From b4 the b-pawn attacks c5.","b2 b4 c5"],
+  ["f","b4","Take another square from Black.","Push the b-pawn two squares.","The knight must leave its only good square. The queen on c2 helps the knight on c3 to guard e4, so Black cannot grab that pawn for free.","c1e3 a2a3"],
+  ["m","Na6","The knight goes to the edge and attacks b4."],
+  ["f","a3","Hold what you have taken.","Guard b4 with a pawn.","The pawns on a3, b4, c4, d5 and e4 make a wall. The knight on a6 has almost nowhere to go.","a1b1 c2b2 c2b1 c2b3"],
+  ["q","Black has little room for many pieces. Who would be happier to trade some off?",["White","Black"],1,"In a small room, fewer people is better. The side with less space wants trades. The side with more space should avoid them unless they bring something else."]],
+  p:"Space means your pawns take good squares from the other side's pieces. If you have more space, keep the pieces on. If you have less, trade."},
+ {id:"squeeze",t:"Improve a little on every move",s:"Rubinstein against Schlechter, San Sebastián 1912",you:"w",S:[
+  ["pos","rnb2rk1/pp3ppp/4p3/8/3PP3/5N2/P2K1PPP/1R3B1R w - - 1 13","You are Akiba Rubinstein, Gelfand's hero. The queens are gone and the pawns are level. It looks like a draw, but Black has not moved his knight or his bishop yet.","b8 c8"],
+  ["f","Bb5","Black wants to play ...b6 and bring the bishop out. How do you make that harder?","Put the bishop where a pawn can chase it.","It looks odd, because Black can attack the bishop at once. That is what Rubinstein wants.","d2e3 f1d3 f1c4 g2g4"],
+  ["m","a6","Black chases it."],
+  ["f","Bd3","Step back.","A square where it supports the centre.","Look at what changed. With the a-pawn on a6, no pawn guards the b6 square any more, and Black's queen's side is harder to hold together. The rook on b1 is watching.","b5e2 b5c4"],
+  ["m","Rd8",""],
+  ["f","Rhc1","Take the open file.","Your other rook is still at home.","Both rooks now look down the board at the pieces Black has not developed.","b1b6 d2e3 a2a4 h2h4"],
+  ["m","b5",""],
+  ["f","Rc7","Go in.","The seventh row is open.","The rook stands among Black's pawns and pieces.","b1b2 c1c5 c1c2 c1c3 b1b3"],
+  ["m","Nd7",""],
+  ["f","Ke3","The queens are off. Which piece can come forward safely?","The king is a strong piece in the ending.","He guards the centre pawns and frees the other pieces.","b1c1 h2h4 g2g4 b1d1"],
+  ["m","Nf6",""],
+  ["f","Ne5","Improve the knight.","Put it in the middle, where no pawn can easily attack it.","It looks at f7, together with the rook.","b1c1"],
+  ["m","Bd7",""],
+  ["f","g4","Take space.","Prepare to push the knight on f6 away.","White does not attack anything yet. He takes a little more room.","b1c1 h2h4 f2f4 c7b7"],
+  ["m","h6",""],
+  ["f","f4","More space.","Support the g-pawn and the knight.","White's pawns move forward together.","h2h4 b1c1 h2h3"],
+  ["m","Be8",""],
+  ["f","g5","Now push the knight.","Attack it with a pawn.","The knight's good square is gone.","b1c1 f4f5 d3e2 h2h3"],
+  ["m","hxg5",""],
+  ["f","fxg5","Take back.","With the f-pawn.","The knight has to move."],
+  ["m","Nh7","A sad square."],
+  ["q","Compare the two sides. Has White won anything yet?",["Yes, a pawn","No, but every White piece is better"],1,"The pawns are still level. But the rook on c7, the knight on e5 and the king on e3 all stand better than Black's pieces. A pawn fell a few moves later, and then the game.","c7 e5 e3 h7 e8"]],
+  p:"You do not need a plan ten moves long. On each move ask which of your pieces is worst and improve it, or take a good square from your opponent."},
+ {id:"unzicker",t:"Keep the file for later",s:"Karpov against Unzicker, Nice 1974",you:"w",S:[
+  ["pos","r1rq1bk1/1n1b1p1p/3p1np1/1p1Pp3/1Pp1P3/2P1BNNP/R2Q1PP1/1B2R1K1 w - - 2 24","You are Karpov. White has more space, and the a-file is the only open one. Black would like to trade the rooks on it.","a2 a8"],
+  ["q","Remember the lesson on space. Does White want to trade rooks?",["Yes","No"],1,"White has more room, so White wants to keep pieces on. But if White moves away from the file, Black takes it."],
+  ["f","Ba7","Find a way to keep the file without trading.","Block it, with your own piece, on a square where Black cannot win it.","The bishop shuts the file like a door. Behind it White can place his rooks in peace. When White is ready, the bishop moves and the file opens for him. An engine finds other moves about as good.","a2c2 f3h2 a2b2"],
+  ["m","Ne8",""],
+  ["f","Bc2","Make room behind the door.","The bishop on b1 is in the way of your rook.","Now the other rook can come to a1.","d2b2 d2e3 h3h4 f3h2"],
+  ["m","Nc7",""],
+  ["f","Rea1","Use the time you won.","Double the rooks.","The rooks stand together on the file. Black can do nothing about it.","f3h2 h3h4 e1b1 e1c1 e1d1"],
+  ["m","Qe7",""],
+  ["say","Black must now always worry about the bishop moving and the rooks coming in. That ties his pieces to the queen's side. So Karpov starts something on the other side."],
+  ["m","Bb1",""],["m","Be8",""],["m","Ne2",""],["m","Nd8",""],["m","Nh2",""],["m","Bg7","Black shuffles. White gets ready to push the f-pawn."],
+  ["f","f4","Open a second front.","The knight has just left the f-pawn's path.","Black's pieces are crowded and cannot cross the board in time. White's can.","b1c2 g1h1 a2a5"],
+  ["m","f6",""],
+  ["f","f5","Take still more space.","Keep pushing.","Black's bishops and knights have even less room.","a2a5 h2g4 b1c2"],
+  ["m","g5","Black closes the side, but the light squares near his king are weak now."],
+  ["pos","r1rnq1k1/B1n2bb1/3p1p1p/1p1PpPpB/1Pp1P3/R1P1N1NP/R5P1/3Q2K1 w - - 12 41","Ten quiet moves later. The bishop is still on a7, and Black's pieces are still packed together. The bishop on f7 is Black's only guard of the light squares.","f7 g6 h5"],
+  ["f","Bxf7+","This time a trade helps you. Why?","Swap off the guard of the light squares.","You avoid trades that give Black room, but you make the one that takes away his best defender.","h5g6 a2a1 d1e2 d1g4 a7b6 a3a5"],
+  ["m","Nxf7",""],
+  ["f","Qh5","Use the light squares.","The queen comes in.","She heads for g6.","d1a1 a3a5 g1h2 a2a1 g3h5 d1e2"],
+  ["m","Nd8",""],
+  ["f","Qg6","In she goes.","Next to the king.","Black cannot throw her out. A trade of queens would only help White's knights reach f5.","h5e8 a7b6 a2a1 a3a5 e3g4 h5f3"],
+  ["m","Kf8",""],
+  ["f","Nh5","Add one more piece.","A knight goes to the square the queen left.","Black resigned. His pieces are stuck on the back rows and the bishop on g7 is under heavy attack.","a3a5 a7b6 a2a1 g1h2 e3g4 h3h4"]],
+  p:"With more space, do not let your opponent trade his way out. Tie him down on one side, then play on the other."},
+ {id:"weak",t:"Stop the pawn, then win it",s:"Rubinstein against Salwe, Łódź 1908",you:"w",S:[
+  ["pos","r1r3k1/pq1n1ppp/2p1b3/3p4/N2Q4/4PPP1/PP3R1P/2R2BK1 w - - 1 21","This game is Peck's choice, to go with Gelfand's chapters on Rubinstein and pawns. You have White. Black's pawn on c6 has no pawn beside it to guard it, and the d5 pawn leans on it.","c6 d5"],
+  ["q","What would Black most like to do with the c6 pawn?",["Push it to c5","Leave it on c6","Give it away"],0,"On c5 it would attack your queen, and it would no longer be a target. So the square in front of it, c5, is the one to control.","c6 c5"],
+  ["f","Nc5","Block the pawn.","Put a piece right in front of it.","A pawn that cannot move is easy to attack. The square in front of it is also a good home for your pieces, because no pawn can chase them.","g3g4 f2c2 f1d3 h2h3 f2d2 b2b3"],
+  ["m","Nxc5",""],
+  ["f","Rxc5","Keep the block.","Take back with the piece that also attacks c6.","The rook blocks the pawn and attacks it at the same time.","d4c5"],
+  ["m","Rc7","Black guards the pawn."],
+  ["f","Rfc2","Add a second attacker.","Line up on the c-file.","You attack it twice, so Black has to guard it twice.","b2b4 d4c3 f1d3 a2a3"],
+  ["m","Qb6",""],
+  ["f","b4","Hold the c5 square for good.","Support the rook with a pawn.","Now the pawn on c6 can never move forward safely.","g3g4 f1d3 h2h4 f1b5 a2a3"],
+  ["m","a6",""],
+  ["f","Ra5","Find a second target.","Another Black pawn has just become weak.","The rook attacks a6. Black now has two weak pawns to guard, on a6 and c6.","f1d3 a2a3 h2h4 g1f2 g1g2"],
+  ["m","Rb8","Black attacks b4. This is the mistake."],
+  ["f","a3","Stay calm.","Protect b4 so that your queen is free.","White's own pawns are safe. Now both Black pawns are in danger."],
+  ["m","Ra7","Black guards a6, but look at what is left on the c-file."],
+  ["f","Rxc6","Collect.","Only the queen guards the first target now, and she has another job.","The queen was also protecting the rook on a7. If she takes your rook, you take that one."],
+  ["m","Qxc6",""],
+  ["f","Qxa7","Take it.","The rook on a7 has lost its guard.","White is a pawn up, and the pawn on a6 is weak too. Rubinstein won easily."]],
+  p:"With a weak pawn: first block it, then attack it, and then look for a second weak spot. Two weak pawns are often too many to guard."},
+ {id:"bury",t:"Lock a piece out of the game",s:"Winter against Capablanca, Hastings 1919",you:"b",S:[
+  ["pos","r1bq1rk1/ppp2pp1/3b1n1p/2pNp3/4P2B/3P1N2/PPP2PPP/R2Q1RK1 b - - 1 10","You are Capablanca, with Black. White has just put a knight on d5 and wants to break the pin on your knight in his favour. Look at the bishop on h4.","h4 d5"],
+  ["f","g5","Push the bishop into a corner.","Attack it with a pawn.","White takes your knight first, but the bishop will have to go to g3."],
+  ["m","Nxf6+",""],
+  ["f","Qxf6","Take back.","With the queen.","The bishop on h4 is still attacked."],
+  ["m","Bg3","The only square."],
+  ["q","What can the bishop on g3 see?",["The Black king","Only the pawn on e5, which is well guarded"],1,"It runs into the e5 pawn. Black will make sure that pawn never moves.","g3 e5"],
+  ["f","Bg4","Develop, and pin the knight on f3.","Your last bishop comes out.","Black is ready to trade the pieces that are not the bishop on g3.","a7a5"],
+  ["m","h3",""],
+  ["f","Bxf3","Should you retreat or trade?","Trade the bishop for the knight.","After the trade, White's only minor piece is the bad bishop.","g4h5"],
+  ["m","Qxf3",""],
+  ["f","Qxf3","Keep trading.","Queens too.","The fewer pieces there are, the more a sleeping one matters."],
+  ["m","gxf3",""],
+  ["f","f6","Lock the door.","Protect both e5 and g5 with one pawn.","The pawns on e5, f6 and g5 form a wall. The bishop on g3 is shut in behind it.","h6h5 g8g7 g8h7 a7a5 a7a6"],
+  ["m","Kg2",""],
+  ["q","On the queen's side, how many White pieces can fight?",["As many as Black has","One fewer than Black has"],1,"Each side has two rooks and a bishop. But White's bishop cannot get there. On that side, Black is playing with an extra piece.","g3 d6"],
+  ["pos","rr6/1pp5/3bkp2/p1p1p1p1/P3P3/1P1P1PB1/2P2PK1/R6R b - - 0 21","A few moves later. Black's king has come to e6, and White has opened the h-file. Now open the side where you have the extra piece.","g3 b8 a8"],
+  ["f","c6","Prepare a pawn break.","Support ...b5 with a pawn.","There is no rush. The bishop on g3 will not get out.","b8d8 d6e7 b7b6 b8h8 d6f8"],
+  ["m","Ra2",""],
+  ["f","b5","Open the queen's side.","Push the b-pawn.","Lines open exactly where White is a piece short.","a8a6 d6c7 b7b6 b8d8"],
+  ["m","Rha1",""],
+  ["f","c4","Break again.","Use the front c-pawn.","Every trade of pawns gives your rooks more room.","d6c7"],
+  ["m","axb5",""],
+  ["f","cxb3","Take the pawn.","Not back on b5 yet.","You take on b3 first, and the pawn on b5 will not run away."],
+  ["m","cxb3",""],
+  ["f","Rxb5","Now collect the other one.","The rook goes down the b-file.","The rook attacks b3."],
+  ["m","Ra4",""],
+  ["f","Rxb3","Win a pawn.","It has no guard.","Black is a pawn up, and in effect a whole piece up on this side. White lasted only a few more moves.","c6c5 d6b4 b5b4"]],
+  p:"A piece that cannot take part is as good as missing. Lock it behind your pawns, then play on the other side of the board."},
+ {id:"fischer",t:"Give one good thing for a better one",s:"Fischer against Petrosian, Buenos Aires 1971",you:"w",S:[
+  ["pos","r4k2/r2b1ppp/p4n2/2NpR3/1P6/3B1P2/P5PP/R5K1 w - - 3 22","You are Bobby Fischer. The knight on c5 is a wonderful piece, and Black's bishop on d7 looks passive.","c5 d7"],
+  ["q","Which Black piece holds the position together?",["The bishop on d7","The rook on a8","The knight on f6"],0,"The bishop covers c8, where a rook might want to enter, and it can go to b5 to shield the a6 pawn. It looks poor, but it does a lot of work.","d7 b5 c8"],
+  ["f","Nxd7+","What would you do?","Trade your best piece for that defender.","Almost everyone was surprised. White gives up the beautiful knight, and in return the rooks get the open c-file.","a2a4 g2g4 g1f2 a1c1 d3f1"],
+  ["m","Rxd7",""],
+  ["f","Rc1","Take what you traded for.","The c-file is free.","No Black piece can challenge the file now.","a1b1 g1f2 e5e1"],
+  ["m","Rd6","Black guards a6."],
+  ["f","Rc7","Go to the seventh row.","As deep as you can.","The rook attacks f7 and keeps the king on the back row.","g1f2 a2a3 h2h4 g1f1 c1c3"],
+  ["m","Nd7","Black attacks the rook on e5."],
+  ["f","Re2","Keep both rooks.","Step back on the e-file.","The rooks work well together, so White does not trade one.","e5e1 e5e3"],
+  ["m","g6",""],
+  ["f","Kf2","Which piece is not working yet?","It is the ending, so use the king.","The king walks toward the centre.","a2a4 h2h4 g1f1 a2a3"],
+  ["m","h5",""],["m","f4","White takes squares from the knight."],["m","h4",""],["m","Kf3",""],["m","f5","Black shuts the king out on this side, but his own king loses its cover."],
+  ["f","Ke3","Go another way.","Toward d4.","The square in front of the pawn on d5 is a good one for the king.","g2g4 g2g3 a2a4"],
+  ["m","d4+","Black gives up the good square to stop the king. Now the bishop gets c4."],
+  ["f","Kd2","Step back.","Out of check, and keep the bishop guarded.","The diagonal from c4 to g8 is open now."],
+  ["m","Nb6","The knight guards c4, but it leaves the kingside."],
+  ["f","Ree7","Both rooks.","Bring the second one to the seventh row.","Two rooks on the seventh row are often worth more than a pawn or even a piece.","e2e5 c7h7 c7b7"],
+  ["m","Nd5",""],
+  ["f","Rf7+","Move with check.","Use the e-rook.","The knight attacks both rooks, but the check gains the move you need to save the other one."],
+  ["m","Ke8",""],
+  ["f","Rb7","Save the other rook.","It is still attacked by the knight.","The rooks stay on the seventh row."],
+  ["m","Nxb4","Black grabs a pawn and allows the end. He was lost anyway."],
+  ["f","Bc4","Finish.","Bring the bishop.","Black resigned. The rooks and the bishop will give mate soon. A rook to h7 would have won as well.","f7h7 b7e7 f7g7 d3f1"]],
+  p:"Do not fall in love with a good piece. Ask what you get for it. A small advantage is useful only if you can turn it into something bigger."},
+ {id:"cohn",t:"Know which ending you want",s:"Cohn against Rubinstein, St Petersburg 1909",you:"b",S:[
+  ["pos","8/pp2kppp/4p3/8/1Pr5/P3PP2/3K1P1P/2R5 b - - 1 24","You are Rubinstein, with Black. White has just offered to trade the last rooks. Each side has six pawns.","c1 c4"],
+  ["q","Before you trade, compare the pawns. Which side has a lasting weakness?",["White: the h-pawn is alone and the f-pawns are doubled","Black: the a-pawn is on its first square"],0,"White's pawn on h2 has no pawn beside it to guard it. If your king gets there, White's king must stay and watch it for ever.","h2 f2 f3"],
+  ["f","Rxc1","So, trade or keep the rooks?","A weak pawn is hardest to guard when only kings are left.","Black changes a small plus with rooks into a big one without them."],
+  ["m","Kxc1",""],
+  ["f","Kf6","Begin the walk.","The king goes to the side where the weak pawn is.","White's king is too slow to stop it.","h7h5 h7h6"],
+  ["m","Kd2",""],
+  ["f","Kg5","Keep going.","One more step up the board.","Next comes h4."],
+  ["m","Ke2",""],
+  ["f","Kh4","And again.","Toward h3.","The king arrives in time."],
+  ["m","Kf1",""],
+  ["f","Kh3","Attack the pawn.","Stand next to it.","White's king has to guard h2 now.","b7b5 e6e5 g7g5"],
+  ["m","Kg1",""],
+  ["q","Where can White's king move from now on?",["Anywhere","Only between g1 and h1"],1,"If it leaves, the h2 pawn falls. So Black has all the time in the world to push his pawns.","g1 h1 h2"],
+  ["f","e5","Use the time.","Stop White's f-pawns from moving up.","Black takes space first. Order matters little, because White can only shuffle.","b7b5 g7g5 f7f6 g7g6"],
+  ["m","Kh1",""],["m","b5","This holds White's a- and b-pawns with one pawn."],["m","Kg1",""],["m","f5",""],["m","Kh1",""],["m","g5",""],["m","Kg1",""],["m","h5",""],["m","Kh1","Black has brought up his whole pawn chain while White moved the king back and forth."],
+  ["f","g4","Open the way.","Attack f3.","Black wants to make a passed pawn, or break up the pawns around the king.","e5e4 h5h4 a7a6"],
+  ["m","e4","White tries to break free."],
+  ["f","fxe4","Take.","With the f-pawn.","Taking on f3 at once would not be as clean.","f5f4"],
+  ["m","fxe4",""],
+  ["f","h4","Bring up the next pawn.","It supports ...g3.","The two pawns march together.","a7a6 h3h4"],
+  ["m","Kg1",""],
+  ["f","g3","Break through.","Push the g-pawn at White's last cover.","White has to take.","a7a6"],
+  ["m","hxg3",""],
+  ["f","hxg3","Take back.","With the h-pawn.","White resigned. If the f-pawn takes, Black's king takes back and then walks over to win the pawn on e4."]],
+  p:"Trading pieces changes the game, so look at the pawns first. Trade when your king and pawns will be better in what is left."}]}];
+const lkRender=guided({p:'lk',v:'lasker',k:'lask',units:LK_UNITS});
+const bkRender=guided({p:'bk',v:'books',k:'books',units:BK_UNITS});
 
 window.addEventListener('hashchange',route);
 $('navSel').onchange=e=>{location.hash='#'+e.target.value};
